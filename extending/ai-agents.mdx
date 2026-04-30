@@ -1,0 +1,154 @@
+---
+title: "AI Agents and Automation with Matcha CLI"
+description: "Use matcha send with AI coding agents, cron jobs, git hooks, and CI/CD pipelines for non-interactive email sending with attachments, signing, and stdin piping."
+---
+
+Matcha's `matcha send` command exposes the full email-sending stack to any program that can run shell commands. AI coding agents (like Claude Code), cron jobs, git hooks, and CI/CD pipelines can all send emails without launching the TUI or requiring any user interaction.
+
+## How AI agents use matcha send
+
+The `matcha send` command is a fully non-interactive way to send email. An agent constructs a shell command with the required flags, executes it, and checks the exit code. Exit code `0` means the email was sent; exit code `1` means an error occurred (printed to stderr).
+
+```bash
+matcha send --to alice@example.com --subject "Meeting notes" --body "Here are the notes from today."
+```
+
+An agent can do everything a human can do from the composer:
+
+- Send to one or multiple recipients via `--to`, `--cc`, and `--bcc`
+- Choose which configured account to send from via `--from`
+- Attach files (repeat `--attach` for multiple files)
+- Pipe a long message body in from stdin via `--body -`
+- Sign the email with S/MIME or PGP via `--sign-smime`, `--sign-pgp`
+- Encrypt the email with S/MIME via `--encrypt-smime`
+- Suppress the account signature via `--signature=false`
+
+See the [CLI reference](/extending/cli-reference) for the full list of flags.
+
+## Built-in send-email skill for Claude Code
+
+Matcha ships with a built-in Claude Code skill at `SKILLS/send-email/SKILL.md` in the repository. The skill teaches Claude Code the correct `matcha send` syntax, all available flags, and best practices for confirming with you before sending.
+
+### What the skill does
+
+When you ask Claude Code to send an email, the skill provides it with:
+
+- The correct `matcha send` command syntax
+- All available flags and their usage
+- A reminder to confirm with you before executing
+- Examples for common scenarios
+
+### Using the skill
+
+Just ask Claude Code naturally:
+
+> "Send an email to alice@example.com about the project deadline"
+
+> "Email the team the weekly report from my work account"
+
+> "Send Bob the meeting notes with the slides attached"
+
+Claude Code will compose the appropriate `matcha send` command, show it to you for confirmation, and execute it.
+
+### Installing the skill globally
+
+The skill ships in the Matcha repository at `./SKILLS/send-email/SKILL.md`. To make it available in all your projects, symlink it to your global Claude Code skills directory:
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s /path/to/matcha/SKILLS/send-email ~/.claude/skills/send-email
+```
+
+After linking, the `send-email` skill is available in every project where you use Claude Code.
+
+## Automation examples
+
+`matcha send` works in any shell-based automation context. It does not require a display, a TTY, or user interaction.
+
+### Cron job for daily reports
+
+```bash
+# /etc/cron.d/daily-report — send a digest at 9am every day
+0 9 * * * cat /tmp/daily-report.md | matcha send \
+  --to team@company.com \
+  --subject "Daily Report" \
+  --body -
+```
+
+### Git hook for commit notifications
+
+Create `.git/hooks/post-commit` (or `post-receive` for a server-side hook):
+
+```bash
+#!/bin/sh
+matcha send \
+  --to reviewer@company.com \
+  --subject "New commit pushed" \
+  --body "A new commit was pushed to the repository."
+```
+
+Make it executable:
+
+```bash
+chmod +x .git/hooks/post-commit
+```
+
+### CI/CD pipeline notifications
+
+<CodeGroup>
+
+```bash GitHub Actions step
+- name: Notify on deploy
+  run: |
+    matcha send \
+      --to devops@company.com \
+      --subject "Deploy complete" \
+      --body "Version ${{ github.sha }} deployed to production." \
+      --signature=false
+```
+
+```bash Shell script with exit code check
+#!/bin/bash
+matcha send \
+  --to devops@company.com \
+  --subject "Deploy complete" \
+  --body "Version $VERSION deployed to production." \
+  --signature=false
+
+if [ $? -ne 0 ]; then
+  echo "Email notification failed" >&2
+  exit 1
+fi
+```
+
+</CodeGroup>
+
+### Attaching build artifacts
+
+```bash
+matcha send \
+  --to qa@company.com \
+  --subject "Build artifacts: v$VERSION" \
+  --body "Build complete. Artifacts attached." \
+  --attach dist/app-linux-amd64 \
+  --attach dist/app-darwin-arm64
+```
+
+### Piping structured output into an email
+
+```bash
+# Send the last 50 lines of a log file as the email body
+tail -n 50 /var/log/app.log | matcha send \
+  --to ops@company.com \
+  --subject "App log tail" \
+  --body -
+```
+
+## Prerequisites
+
+<Note>
+  Both of these must be set up before any automated sending will work. `matcha send` does not open any interactive setup prompts.
+</Note>
+
+- **Configured account**: At least one email account must be configured in Matcha. Run `matcha` (the TUI) to add an account if you haven't already.
+- **Stored credentials**: The account's password or OAuth2 tokens must be stored in the system keyring. Set this up interactively the first time, then automated sends will use the stored credentials silently.

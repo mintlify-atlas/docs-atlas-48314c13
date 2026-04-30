@@ -1,0 +1,132 @@
+---
+title: "Set Up the AI Rewrite Plugin for the Matcha Composer"
+description: "Install and configure the ai_rewrite Lua plugin to rewrite email drafts with OpenAI, Ollama, Google Gemini, or Anthropic Claude from the Matcha composer."
+---
+
+The `ai_rewrite` plugin adds an AI-powered rewrite command to the Matcha composer. Press `ctrl+r` while drafting an email, type an instruction like "make it more formal" or "fix typos", and the plugin rewrites your draft in place. The plugin supports any OpenAI-compatible API endpoint — including local models via Ollama and Google Gemini — and can be pointed at Anthropic Claude through a lightweight local proxy.
+
+## Install the plugin
+
+```bash
+matcha install https://raw.githubusercontent.com/floatpane/matcha/master/plugins/ai_rewrite.lua
+```
+
+This downloads the plugin to `~/.config/matcha/plugins/ai_rewrite.lua`. It is loaded automatically on the next Matcha startup.
+
+## Configure your AI provider
+
+Open the plugin file in your editor:
+
+```bash
+matcha config ai_rewrite
+```
+
+The configuration variables are at the top of the file. Update `API_URL`, `API_KEY`, and `MODEL` to match your preferred provider.
+
+<Tabs>
+
+<Tab title="OpenAI">
+  Get an API key from your [OpenAI platform dashboard](https://platform.openai.com/api-keys).
+
+  ```lua
+  -- Configuration for OpenAI
+  local API_URL = "https://api.openai.com/v1/chat/completions"
+  local API_KEY = "sk-proj-YOUR_OPENAI_API_KEY"
+  local MODEL   = "gpt-4o-mini"  -- or "gpt-4o", "gpt-3.5-turbo"
+  ```
+</Tab>
+
+<Tab title="Ollama (local)">
+  Ollama provides a local, private OpenAI-compatible endpoint. Pull a model first:
+
+  ```bash
+  ollama run llama3
+  ```
+
+  Then configure the plugin to use the local endpoint. No API key is required.
+
+  ```lua
+  -- Configuration for Ollama
+  local API_URL = "http://localhost:11434/v1/chat/completions"
+  local API_KEY = ""         -- not needed for Ollama
+  local MODEL   = "llama3"   -- replace with your downloaded model name
+  ```
+</Tab>
+
+<Tab title="Google Gemini">
+  Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+
+  ```lua
+  -- Configuration for Google Gemini
+  local API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+  local API_KEY = "YOUR_GEMINI_API_KEY"
+  local MODEL   = "gemini-1.5-flash"  -- or "gemini-1.5-pro"
+  ```
+</Tab>
+
+<Tab title="Anthropic Claude">
+  Anthropic's API does not natively use the OpenAI chat completions format. Use [LiteLLM](https://github.com/BerriAI/litellm) as a local proxy to translate requests.
+
+  <Steps>
+    <Step title="Install and start LiteLLM">
+      ```bash
+      pip install litellm
+      litellm --model claude-3-5-sonnet-20241022 --api_key YOUR_ANTHROPIC_API_KEY
+      ```
+
+      LiteLLM starts a local server, typically on port `4000`.
+    </Step>
+    <Step title="Configure the plugin to point at LiteLLM">
+      ```lua
+      -- Configuration for Claude via LiteLLM proxy
+      local API_URL = "http://localhost:4000/v1/chat/completions"
+      local API_KEY = ""                              -- handled by LiteLLM
+      local MODEL   = "claude-3-5-sonnet-20241022"   -- must match the LiteLLM model
+      ```
+    </Step>
+  </Steps>
+</Tab>
+
+</Tabs>
+
+## Using the plugin
+
+<Steps>
+
+<Step title="Restart Matcha">
+  The plugin is loaded on startup. Restart Matcha after installing or changing the configuration.
+</Step>
+
+<Step title="Open the composer">
+  Start composing a new email or reply.
+</Step>
+
+<Step title="Draft your email">
+  Write your email as usual. It does not need to be polished — that's what the plugin is for.
+</Step>
+
+<Step title="Press ctrl+r to trigger the rewrite">
+  A text input overlay appears at the bottom of the composer.
+</Step>
+
+<Step title="Enter a rewrite instruction">
+  Type an instruction describing how you want the email changed, then press `Enter`:
+
+  - *"Make it more formal"*
+  - *"Fix typos and grammar"*
+  - *"Shorten it to three sentences"*
+  - *"Make it friendlier"*
+  - *"Translate to Spanish"*
+
+  Press `Esc` to cancel without making changes.
+</Step>
+
+<Step title="Review the rewritten draft">
+  The plugin sends your current body text and instruction to the configured API, then replaces the composer body with the rewritten version. You can edit further or press `ctrl+r` again with a new instruction.
+</Step>
+
+</Steps>
+
+<Note>
+  The `ctrl+r` keybinding and the `"rewrite"` label appear in the composer's help bar once the plugin is loaded.
+</Note>

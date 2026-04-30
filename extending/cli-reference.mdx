@@ -1,0 +1,396 @@
+---
+title: "Matcha CLI Reference: All Commands and Flags"
+description: "Complete reference for every Matcha CLI command, including matcha send, oauth, contacts export, marketplace, install, config, update, and version."
+---
+
+Matcha exposes a full command-line interface alongside the interactive TUI. These commands work without launching the TUI, making them ideal for scripts, cron jobs, git hooks, CI/CD pipelines, and AI agent automation. Every subcommand exits with code `0` on success and `1` on error.
+
+## matcha
+
+Launch the Matcha TUI (terminal user interface).
+
+```bash
+matcha
+```
+
+Running `matcha` with no subcommand opens the interactive email client. All accounts configured in `~/.config/matcha/config.json` are loaded automatically.
+
+---
+
+## matcha send
+
+Send an email directly from the command line without opening the TUI.
+
+```bash
+matcha send --to <recipients> --subject <subject> [flags]
+```
+
+`--to` and `--subject` are required. All other flags are optional.
+
+### Flags
+
+<ParamField path="--to" type="string" required>
+  Recipient email address(es). Use a comma-separated list for multiple recipients: `alice@example.com,bob@example.com`.
+</ParamField>
+
+<ParamField path="--subject" type="string" required>
+  Email subject line.
+</ParamField>
+
+<ParamField path="--body" type="string">
+  Email body. Markdown is supported. Pass `"-"` to read the body from stdin instead of providing it inline.
+</ParamField>
+
+<ParamField path="--from" type="string">
+  Sender account email address. Matched against the login email and fetch email of configured accounts. Defaults to the first configured account when omitted.
+</ParamField>
+
+<ParamField path="--cc" type="string">
+  CC recipient(s), comma-separated.
+</ParamField>
+
+<ParamField path="--bcc" type="string">
+  BCC recipient(s), comma-separated.
+</ParamField>
+
+<ParamField path="--attach" type="string">
+  Path to an attachment file. Repeat the flag for multiple attachments: `--attach report.pdf --attach data.csv`.
+</ParamField>
+
+<ParamField path="--signature" type="boolean" default="true">
+  Append the account's default signature. Use `--signature=false` to disable.
+</ParamField>
+
+<ParamField path="--sign-smime" type="boolean">
+  Sign the email with S/MIME. Uses the account default if not set.
+</ParamField>
+
+<ParamField path="--encrypt-smime" type="boolean">
+  Encrypt the email with S/MIME.
+</ParamField>
+
+<ParamField path="--sign-pgp" type="boolean">
+  Sign the email with PGP. Uses the account default if not set.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Simple email
+matcha send --to alice@example.com --subject "Meeting tomorrow" --body "Can we meet at 2pm?"
+```
+
+```bash Send from a specific account with attachment
+matcha send --from work@company.com --to client@example.com \
+  --subject "Invoice" \
+  --body "Please find the invoice attached." \
+  --attach ~/Documents/invoice.pdf
+```
+
+```bash Multiple recipients and CC
+matcha send \
+  --to alice@example.com,bob@example.com \
+  --cc manager@example.com \
+  --subject "Project update" \
+  --body "The project is on track."
+```
+
+```bash Read body from stdin
+cat ~/notes/report.md | matcha send \
+  --to team@example.com \
+  --subject "Weekly Report" \
+  --body -
+```
+
+```bash Multiple attachments
+matcha send --to alice@example.com --subject "Files" \
+  --body "Here are the files." \
+  --attach report.pdf \
+  --attach data.csv
+```
+
+```bash Disable signature
+matcha send --to alice@example.com --subject "Quick note" \
+  --body "Thanks!" \
+  --signature=false
+```
+
+</CodeGroup>
+
+### Account selection
+
+The `--from` flag is matched against both the login email and fetch email of your configured accounts. If omitted, the first configured account is used.
+
+```bash
+matcha send --from work@company.com --to someone@example.com --subject "Hi" --body "Hello"
+```
+
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0`  | Email sent successfully |
+| `1`  | Error — missing required flags, bad configuration, or send failure |
+
+---
+
+## matcha marketplace
+
+Open the interactive plugin marketplace in the terminal. Fetches the plugin registry from GitHub and displays a browsable list of available plugins with descriptions and install status.
+
+```bash
+matcha marketplace
+```
+
+| Key | Action |
+|-----|--------|
+| `j` / `↓` | Move down |
+| `k` / `↑` | Move up |
+| `Enter` | Install selected plugin |
+| `q` | Quit |
+
+Installed plugins are marked with an `[installed]` badge. You can also access the marketplace from Matcha's main menu.
+
+---
+
+## matcha install
+
+Install a plugin from a URL or a local file path. The file must have a `.lua` extension.
+
+```bash
+matcha install <url_or_file>
+```
+
+Plugins are saved to `~/.config/matcha/plugins/` and loaded automatically on the next Matcha startup.
+
+### Examples
+
+<CodeGroup>
+
+```bash Install from the official plugin repository
+matcha install https://raw.githubusercontent.com/floatpane/matcha/master/plugins/hello.lua
+```
+
+```bash Install from a third-party URL
+matcha install https://raw.githubusercontent.com/someone/repo/main/my_plugin.lua
+```
+
+```bash Install from a local file
+matcha install ~/Downloads/custom_plugin.lua
+```
+
+</CodeGroup>
+
+---
+
+## matcha contacts export
+
+Export the Matcha contacts cache to JSON or CSV format.
+
+```bash
+matcha contacts export [flags]
+```
+
+If encryption is enabled, you will be prompted for your password before the contacts can be read.
+
+### Flags
+
+<ParamField path="-f" type="string" default="json">
+  Output format. Accepted values: `json`, `csv`.
+</ParamField>
+
+<ParamField path="-o" type="string">
+  Output file path. If omitted, output is printed to stdout.
+</ParamField>
+
+<ParamField path="--no-header" type="boolean">
+  Omit the CSV header row. Only applies when `-f csv` is set.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Export as JSON to stdout
+matcha contacts export
+```
+
+```bash Export as CSV to stdout
+matcha contacts export -f csv
+```
+
+```bash Export to a file
+matcha contacts export -o ~/contacts.json
+matcha contacts export -f csv -o ~/contacts.csv
+```
+
+```bash Export CSV without header row
+matcha contacts export -f csv --no-header
+```
+
+</CodeGroup>
+
+### Output format
+
+**JSON** exports an array of contact objects. Each object contains:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Contact display name |
+| `email` | string | Email address |
+| `last_used` | string | ISO 8601 timestamp of last use |
+| `use_count` | number | Number of times this contact has been used |
+
+**CSV** exports a header row (`name,email,last_used,use_count`) followed by one row per contact. Use `--no-header` to suppress the header.
+
+---
+
+## matcha config
+
+Open a configuration file in your `$EDITOR`. Falls back to `vi` if `$EDITOR` is not set.
+
+```bash
+matcha config [plugin_name]
+```
+
+<ParamField path="plugin_name" type="string">
+  Name of an installed plugin (without the `.lua` extension). If omitted, opens the main `config.json` file.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Open main config file
+matcha config
+# Opens ~/.config/matcha/config.json
+```
+
+```bash Open a plugin for editing
+matcha config ai_rewrite
+# Opens ~/.config/matcha/plugins/ai_rewrite.lua
+```
+
+</CodeGroup>
+
+---
+
+## matcha update
+
+Check for and install the latest version of Matcha. Automatically detects your installation method (Homebrew, Snap, Flatpak, WinGet, or binary) and updates accordingly.
+
+```bash
+matcha update
+```
+
+---
+
+## matcha oauth
+
+Manage OAuth2 authorization for Gmail and Outlook accounts.
+
+```bash
+matcha oauth auth <email>                         # Authorize (auto-detects provider)
+matcha oauth auth <email> --provider outlook      # Specify provider explicitly
+matcha oauth token <email>                        # Print a fresh access token
+matcha oauth revoke <email>                       # Revoke and delete stored tokens
+```
+
+<Note>
+  `matcha gmail` is kept as an alias for `matcha oauth` for backwards compatibility.
+</Note>
+
+Client credentials are stored per provider:
+
+| Provider | Credentials file |
+|----------|-----------------|
+| Gmail | `~/.config/matcha/oauth_client.json` |
+| Outlook | `~/.config/matcha/oauth_client_outlook.json` |
+
+### Subcommands
+
+<ParamField path="auth <email>" type="subcommand">
+  Opens a browser to complete the OAuth2 authorization flow. On success, tokens are saved to the system keyring. Use `--provider outlook` to authorize an Outlook account; Gmail is auto-detected by default.
+</ParamField>
+
+<ParamField path="token <email>" type="subcommand">
+  Prints a fresh access token to stdout. Automatically refreshes an expired token if a valid refresh token is stored.
+</ParamField>
+
+<ParamField path="revoke <email>" type="subcommand">
+  Revokes the stored tokens and removes them from the keyring. Use this before re-authorizing an account.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Authorize Gmail
+matcha oauth auth your@gmail.com
+```
+
+```bash Authorize Outlook explicitly
+matcha oauth auth your@outlook.com --provider outlook
+```
+
+```bash Authorize with inline credentials (no JSON file needed)
+matcha oauth auth your@gmail.com --client-id YOUR_ID --client-secret YOUR_SECRET
+```
+
+```bash Refresh and print a token
+matcha oauth token your@gmail.com
+```
+
+```bash Revoke stored tokens
+matcha oauth revoke your@gmail.com
+```
+
+</CodeGroup>
+
+---
+
+## matcha daemon
+
+Manage the background daemon process that keeps IMAP connections alive and syncs email even when the TUI is closed.
+
+```bash
+matcha daemon start     # Start the daemon in the background
+matcha daemon stop      # Stop the running daemon
+matcha daemon status    # Show status, PID, uptime, and connected accounts
+matcha daemon run       # Run in the foreground (for use with systemd or launchd)
+```
+
+When the Matcha TUI starts and finds a running daemon, it subscribes to the daemon's email updates and gets immediate inbox data without an initial fetch. If no daemon is running, the TUI falls back to direct mode — the same behavior as before the daemon was introduced.
+
+### Subcommands
+
+<ParamField path="start" type="subcommand">
+  Start the daemon as a background process. The daemon maintains IMAP IDLE connections for all configured accounts and sends desktop notifications when new mail arrives.
+</ParamField>
+
+<ParamField path="stop" type="subcommand">
+  Stop the running daemon. Existing TUI sessions fall back to direct mode automatically.
+</ParamField>
+
+<ParamField path="status" type="subcommand">
+  Print the daemon's running state, PID, uptime, and the list of connected accounts.
+</ParamField>
+
+<ParamField path="run" type="subcommand">
+  Run the daemon in the foreground. Use this as the `ExecStart` value for a systemd or launchd service unit. See [Folders and search](/guides/folders-and-search) for system service configuration examples.
+</ParamField>
+
+---
+
+## matcha version
+
+Print the current installed version of Matcha.
+
+```bash
+matcha version
+matcha --version
+matcha -v
+```
+
+All three forms print the same version string and exit.

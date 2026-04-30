@@ -1,0 +1,86 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Matcha",
+  "projectDescription": "A beautiful, feature-rich terminal email client built with Go and Bubble Tea, supporting multiple accounts, Lua plugins, PGP/S-MIME encryption, and AI agent integration.",
+  "theme": "palm",
+  "primaryColor": "#77a858",
+  "lightColor": "#35502a",
+  "darkColor": null,
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "installation",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Using Matcha",
+        "pages": [
+          "guides/email-management",
+          "guides/composing",
+          "guides/accounts",
+          "guides/folders-and-search",
+          "guides/contacts-and-drafts",
+          "guides/split-view"
+        ]
+      },
+      {
+        "group": "Configuration & Security",
+        "pages": [
+          "configuration/overview",
+          "configuration/keybinds",
+          "configuration/themes",
+          "configuration/encryption",
+          "configuration/pgp",
+          "configuration/smime"
+        ]
+      },
+      {
+        "group": "Extending Matcha",
+        "pages": [
+          "extending/cli-reference",
+          "extending/plugins",
+          "extending/ai-agents",
+          "extending/setup-gmail",
+          "extending/setup-outlook",
+          "extending/setup-icloud",
+          "extending/setup-ai-rewrite"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-account support for Gmail, Outlook, iCloud, and custom IMAP/JMAP/POP3 servers",
+    "Lua plugin system with 35+ community plugins and built-in marketplace",
+    "PGP and S/MIME email signing and encryption with YubiKey support",
+    "Non-interactive CLI (`matcha send`) for AI agents and automation",
+    "Full-disk AES-256-GCM encryption for all local data",
+    "Rich TUI with split-pane view, inline images, and custom themes",
+    "OAuth2 support for Gmail and Outlook",
+    "Custom keybinds, multiple built-in themes, and custom theme JSON files",
+    "Calendar invite RSVP support",
+    "Background daemon for push-style IMAP IDLE new mail notifications"
+  ],
+  "publicApiSurface": [
+    "matcha (launch TUI)",
+    "matcha send --to --subject --body [--from --cc --bcc --attach --sign-pgp --sign-smime --encrypt-smime]",
+    "matcha marketplace",
+    "matcha install <url_or_file>",
+    "matcha config [plugin_name]",
+    "matcha update",
+    "matcha oauth auth|token|revoke <email>",
+    "matcha contacts export [-f json|csv] [-o file]",
+    "matcha version",
+    "Lua Plugin API: matcha.on(event, callback)",
+    "Lua Plugin API: matcha.notify(msg [, seconds])",
+    "Lua Plugin API: matcha.set_status(area, text)",
+    "Lua Plugin API: matcha.set_compose_field(field, value)",
+    "Lua Plugin API: matcha.bind_key(key, area, description, callback)",
+    "Lua Plugin API: matcha.http(options)",
+    "Lua Plugin API: matcha.prompt(placeholder, callback)",
+    "Lua Plugin API: matcha.log(msg)"
+  ]
+}

@@ -1,133 +1,72 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Matcha: Terminal Email Client for Power Users"
+description: "Matcha is a beautiful, feature-rich email client for your terminal. Manage multiple accounts, send emails via CLI, and extend with Lua plugins."
 ---
 
-## Setting up
+Matcha is a modern terminal email client built with Go and the Bubble Tea TUI framework. It brings a full-featured email experience to the command line — read, compose, and manage email without leaving your terminal. Matcha supports Gmail, Outlook, iCloud, and any custom IMAP, JMAP, or POP3 server.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Matcha via Homebrew, Snap, Flatpak, WinGet, or build from source.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Set up your first email account and start reading email in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="CLI Reference" icon="terminal" href="/extending/cli-reference">
+    Send emails, manage plugins, and automate workflows from the command line.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Plugin System" icon="puzzle-piece" href="/extending/plugins">
+    Extend Matcha with Lua plugins. Browse 35+ community plugins in the marketplace.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Core features
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Email management" icon="inbox" href="/guides/email-management">
+    Read, reply, forward, delete, and archive emails across all your accounts.
+  </Card>
+  <Card title="Composing emails" icon="pen" href="/guides/composing">
+    Write emails with Markdown support, attachments, signatures, and drafts.
+  </Card>
+  <Card title="Multiple accounts" icon="users" href="/guides/accounts">
+    Seamlessly switch between Gmail, Outlook, iCloud, and custom IMAP accounts.
+  </Card>
+  <Card title="Folders & search" icon="folder" href="/guides/folders-and-search">
+    Navigate folders, search across your inbox, and filter messages.
+  </Card>
+  <Card title="Split-pane view" icon="table-columns" href="/guides/split-view">
+    View your email list and message content side by side.
+  </Card>
+  <Card title="Contacts & drafts" icon="address-book" href="/guides/contacts-and-drafts">
+    Autocomplete recipients and pick up where you left off with saved drafts.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Security & configuration
 
-## Make your content agent ready
-
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
+<CardGroup cols={2}>
+  <Card title="PGP encryption" icon="lock" href="/configuration/pgp">
+    Sign and encrypt emails with PGP keys or a YubiKey hardware token.
   </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
+  <Card title="S/MIME" icon="shield" href="/configuration/smime">
+    Sign and encrypt with S/MIME certificates for enterprise environments.
   </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
+  <Card title="Local encryption" icon="key" href="/configuration/encryption">
+    Protect all local data with AES-256-GCM full-disk encryption.
   </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
+  <Card title="Configuration" icon="gear" href="/configuration/overview">
+    Configure accounts, preferences, themes, and keybinds.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Automation & AI
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="AI agent integration" icon="robot" href="/extending/ai-agents">
+    Let AI agents send emails on your behalf using the `matcha send` CLI command.
+  </Card>
+  <Card title="AI rewrite plugin" icon="wand-magic-sparkles" href="/extending/setup-ai-rewrite">
+    Rewrite email drafts with OpenAI, Ollama, Gemini, or Claude.
+  </Card>
+</CardGroup>

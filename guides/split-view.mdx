@@ -1,0 +1,88 @@
+---
+title: "Split View: Inbox and Email Preview Side by Side"
+description: "Enable Matcha's split pane to browse your email list and read messages simultaneously, with keyboard shortcuts for switching focus between panes."
+---
+
+Split view displays your email list and a message preview in two side-by-side panes within the same terminal window. Instead of switching to a full-screen email view each time you open a message, the inbox stays visible on the left while the selected email renders on the right — letting you move through your inbox without losing your place.
+
+## Enabling split view
+
+<Tabs>
+  <Tab title="Via settings">
+    <Steps>
+      <Step title="Open the main menu">
+        Press `Esc` from the inbox to reach the main menu.
+      </Step>
+      <Step title="Go to Settings → General">
+        Select **Settings**, then **General**.
+      </Step>
+      <Step title="Toggle split view on">
+        Enable **View inbox and email side-by-side**.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Via config file">
+    Open `~/.config/matcha/config.json` and add `"enable_split_pane": true` to the root object:
+
+    ```json
+    {
+      "enable_split_pane": true
+    }
+    ```
+
+    Restart Matcha for the change to take effect.
+  </Tab>
+</Tabs>
+
+## Using split view
+
+When split view is enabled, pressing `Enter` on an email in the inbox opens it in the preview pane on the right instead of replacing the full screen. The inbox list remains visible and interactive on the left.
+
+The pane that will respond to keyboard input is indicated by a highlighted border. Only one pane is focused at a time.
+
+### Navigating between panes
+
+| Key | Action |
+|-----|--------|
+| `]` | Switch focus to the preview pane |
+| `[` | Switch focus back to the inbox list |
+| `j` / `k` | Scroll the focused pane (inbox list or email body) |
+| `Esc` | Close the preview pane and return focus to the inbox |
+
+<Note>
+  The `[` and `]` focus-switching keys are defined under the `folder` area in `~/.config/matcha/keybinds.json` and can be remapped.
+</Note>
+
+### Scrolling in split view
+
+- When focus is on the **inbox pane** (`[`), `j`/`k` moves the cursor up and down the email list.
+- When focus is on the **preview pane** (`]`), `j`/`k` scrolls the email body content up and down.
+
+### Closing the preview
+
+Press `Esc` while in split view to close the preview pane and return full focus to the inbox list.
+
+## Visual indicators
+
+The currently focused pane shows a highlighted border, making it clear which side receives keyboard input. When neither pane has an open email, only the inbox list is shown and there is no right pane to focus.
+
+## Keyboard reference
+
+| Key | Action |
+|-----|--------|
+| `Enter` | Open email in preview pane |
+| `]` | Focus preview pane |
+| `[` | Focus inbox pane |
+| `j` / `k` | Scroll focused pane |
+| `Esc` | Close preview pane |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Email management" icon="inbox" href="/guides/email-management">
+    Full keyboard reference for reading, replying, and managing emails.
+  </Card>
+  <Card title="Folders and search" icon="folder" href="/guides/folders-and-search">
+    Navigate folders, search email, and enable real-time sync.
+  </Card>
+</CardGroup>

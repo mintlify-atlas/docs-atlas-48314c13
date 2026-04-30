@@ -1,0 +1,132 @@
+---
+title: "Themes: Built-in and Custom Color Palettes"
+description: "Browse Matcha's six built-in themes or create your own with a JSON file. Covers the live preview picker, all color properties, and supported value formats."
+---
+
+Matcha supports color themes that change the entire look of the terminal UI — from selection highlights and borders to danger warnings and hyperlinks. You can switch between six built-in themes or drop a JSON file into your config directory to define your own.
+
+## Changing the theme
+
+<Steps>
+  <Step title="Open Settings">
+    Press `enter` on **Settings** from the main menu.
+  </Step>
+  <Step title="Navigate to Theme">
+    Select **Theme** from the settings list.
+  </Step>
+  <Step title="Choose and apply">
+    Navigate the theme list with `j` / `k` (or arrow keys). A live preview panel on the right updates as you move. Press `enter` to apply the highlighted theme.
+  </Step>
+</Steps>
+
+Your selection is saved to the `theme` field in `~/.config/matcha/config.json` and persists across sessions.
+
+## Built-in themes
+
+| Theme | Description |
+|---|---|
+| **Matcha** | Default green palette — the original Matcha look |
+| **Native** | Matches Matcha's green palette, adapts to your terminal's color scheme |
+| **Rose** | Soft pink and rose accents |
+| **Lavender** | Purple and violet tones |
+| **Ocean** | Cool blue palette |
+| **Peach** | Warm orange and peach tones |
+| **Catppuccin Mocha** | Based on the popular [Catppuccin](https://catppuccin.com/) color scheme |
+
+## Custom themes
+
+Create a `.json` file in `~/.config/matcha/themes/`. Every `.json` file in that directory appears in the theme picker automatically — no restart required to see new files in the list, but you do need to reopen the Settings screen.
+
+### Example: Dracula theme
+
+```json
+{
+  "name": "Dracula",
+  "accent": "#BD93F9",
+  "accent_dark": "#6272A4",
+  "accent_text": "#F8F8F2",
+  "secondary": "#6272A4",
+  "subtle_text": "#6272A4",
+  "muted_text": "#6272A4",
+  "dim_text": "#F8F8F2",
+  "danger": "#FF5555",
+  "warning": "#FFB86C",
+  "tip": "#F1FA8C",
+  "link": "#8BE9FD",
+  "directory": "#BD93F9",
+  "contrast": "#282A36"
+}
+```
+
+Save this as `~/.config/matcha/themes/dracula.json` and it will appear as **Dracula** in the theme picker.
+
+## Color properties
+
+<ParamField body="name" type="string" required>
+  Display name shown in the theme picker. If omitted, Matcha uses the filename without the `.json` extension.
+</ParamField>
+
+<ParamField body="accent" type="string" required>
+  Primary highlight color. Used for selected items, focused borders, and primary interactive elements.
+</ParamField>
+
+<ParamField body="accent_dark" type="string" required>
+  Darker variant of the accent. Used for title bar backgrounds and non-focused borders.
+</ParamField>
+
+<ParamField body="accent_text" type="string" required>
+  Text color drawn on top of accent-colored backgrounds (e.g. selected-row labels). Choose a contrasting value for readability.
+</ParamField>
+
+<ParamField body="secondary" type="string" required>
+  Secondary UI color. Used for help text, blurred/unfocused elements, and supporting labels.
+</ParamField>
+
+<ParamField body="subtle_text" type="string" required>
+  List section headers and in-app hints.
+</ParamField>
+
+<ParamField body="muted_text" type="string" required>
+  Dates, timestamps, and other low-priority metadata.
+</ParamField>
+
+<ParamField body="dim_text" type="string" required>
+  Sender names and secondary informational text.
+</ParamField>
+
+<ParamField body="danger" type="string" required>
+  Delete confirmations, error messages, and destructive action indicators.
+</ParamField>
+
+<ParamField body="warning" type="string" required>
+  Update notifications, conflict warnings, and non-critical alerts.
+</ParamField>
+
+<ParamField body="tip" type="string" required>
+  Contextual tips displayed in the tip bar at the bottom of views.
+</ParamField>
+
+<ParamField body="link" type="string" required>
+  Hyperlinks in rendered HTML email content.
+</ParamField>
+
+<ParamField body="directory" type="string" required>
+  Directory names in the file picker (e.g. when browsing for an attachment).
+</ParamField>
+
+<ParamField body="contrast" type="string" required>
+  Text color on accent-colored backgrounds for elements that need strong contrast, such as the active folder label in the sidebar.
+</ParamField>
+
+## Color value formats
+
+Colors can be specified as:
+
+- **Hex** — `#BD93F9`, `#FF5555`
+- **ANSI 256-color codes** — `42`, `196`, `214` (as strings, not integers)
+
+ANSI codes reference the terminal's 256-color palette and will match your terminal's color customization if you have one applied.
+
+<Tip>
+  To quickly prototype a theme, start by copying one of the built-in themes from `theme/theme.go` in the Matcha source, then adjust colors one field at a time using the live preview.
+</Tip>

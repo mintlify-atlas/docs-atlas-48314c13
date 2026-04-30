@@ -1,0 +1,175 @@
+---
+title: "Composing and Sending Emails in Matcha"
+description: "Write new emails, reply, attach files, use an external editor, add signatures, send to mailing lists, and enable PGP or S/MIME signing and encryption."
+---
+
+Matcha's composer is a full-featured terminal editor for writing and sending email. It supports Markdown formatting, file attachments, contact autocomplete, external editors, email signatures, and cryptographic signing and encryption — all without leaving the terminal.
+
+## Opening the composer
+
+<Tabs>
+  <Tab title="New email">
+    From the main menu, select **Compose** and press `Enter`. The composer opens with empty To, Subject, and Body fields.
+  </Tab>
+  <Tab title="Reply">
+    Open an email and press `r`. The composer pre-fills the recipient and quotes the original message below your cursor.
+  </Tab>
+  <Tab title="Forward">
+    Open an email and press `f`. The composer pre-fills the body with the original message and includes any original attachments.
+  </Tab>
+</Tabs>
+
+## Navigating the composer
+
+Use `Tab` and `Shift+Tab` to move between fields. The fields in order are:
+
+1. **From** — the account to send from
+2. **To** — recipient address(es)
+3. **CC** — carbon copy
+4. **BCC** — blind carbon copy
+5. **Subject**
+6. **Attachments**
+7. **Body**
+8. **Send** button
+
+### Filling in the From field
+
+If you have multiple accounts configured, press `Enter` on the **From** field to open an account picker. Select the account to send from with `j`/`k` and confirm with `Enter`.
+
+### Adding recipients
+
+Type an email address in the **To**, **CC**, or **BCC** field. As you type, Matcha shows autocomplete suggestions from your contact history. Use `↑`/`↓` to navigate suggestions and `Tab` or `Enter` to accept one.
+
+You can also type the name of a mailing list to expand it to all its addresses automatically. See [Mailing lists](#mailing-lists) below.
+
+## Markdown formatting
+
+The email body supports full Markdown syntax. Matcha automatically converts your Markdown to HTML when sending, while also including a plain-text fallback for recipients whose clients do not render HTML.
+
+````
+**Bold**, _italic_, `inline code`
+
+# Heading
+
+- List item one
+- List item two
+
+```python
+print("hello")
+```
+````
+
+You can also embed inline images using standard Markdown image syntax:
+
+```
+![Alt text](path/to/image.png)
+```
+
+## File attachments
+
+Press `Tab` to navigate to the **Attachments** field and press `Enter` to open the interactive file picker. Navigate to the file you want to attach and confirm. You can attach multiple files by repeating this process.
+
+## External editor
+
+Press `Ctrl+E` in the composer to open the email body in your `$EDITOR` (e.g. Neovim, Emacs, Nano). When you save and exit the editor, the updated content is loaded back into the Matcha composer.
+
+<Tip>
+  Set your preferred editor in your shell config: `export EDITOR=nvim`
+</Tip>
+
+## Email signatures
+
+Signatures are stored as plain-text or Markdown files in `~/.config/matcha/signatures/`. Matcha appends the default signature for the selected account automatically when opening the composer.
+
+To configure a signature, go to **Settings → Accounts → [your account] → Signature**.
+
+## Mailing lists
+
+You can define named mailing lists so that typing a short name in the **To** field expands to multiple addresses. Mailing lists are configured in `~/.config/matcha/config.json`:
+
+```json
+{
+  "mailing_lists": [
+    {
+      "name": "Team",
+      "addresses": ["alice@example.com", "bob@example.com"]
+    }
+  ]
+}
+```
+
+In the **To** field, type `Team` and press `Tab` or `Enter` to expand it to all addresses in the list.
+
+## Saving a draft
+
+Press `Esc` at any time while composing to save the current message as a draft and return to the inbox. Drafts are stored locally and are available in the Drafts view. See [Contacts and drafts](/guides/contacts-and-drafts) for how to resume them.
+
+## Security: PGP
+
+You can sign and/or encrypt outgoing emails using PGP directly from the composer.
+
+<Steps>
+  <Step title="Configure PGP for your account">
+    Go to **Settings → Accounts → [your account] → PGP** and set your public and private key file paths. Optionally enable **Sign by Default** to sign all outgoing mail automatically.
+  </Step>
+  <Step title="Toggle signing or encryption in the composer">
+    When composing, check the **Sign Email (PGP)** or **Encrypt Email (PGP)** checkboxes.
+
+    For encryption, Matcha looks for the recipient's public key at:
+
+    ```
+    ~/.config/matcha/pgp/<recipient-email>.asc
+    ```
+  </Step>
+  <Step title="Send">
+    Send the message normally. Matcha signs or encrypts the message before transmitting.
+  </Step>
+</Steps>
+
+<Note>
+  PGP and S/MIME are mutually exclusive per message. Use one or the other, not both.
+</Note>
+
+## Security: S/MIME
+
+S/MIME uses certificate-based signing and encryption, commonly used in enterprise environments.
+
+<Steps>
+  <Step title="Configure S/MIME for your account">
+    Go to **Settings → Accounts → [your account] → S/MIME** and provide your certificate (`.pem`) and private key (`.pem`) paths. Optionally enable **Sign by Default**.
+  </Step>
+  <Step title="Toggle signing or encryption in the composer">
+    Check the **Sign Email (S/MIME)** or **Encrypt Email (S/MIME)** checkboxes. For encryption, store the recipient's certificate at:
+
+    ```
+    ~/.config/matcha/certs/<recipient-email>.pem
+    ```
+  </Step>
+  <Step title="Send">
+    Send the message normally. Matcha applies the S/MIME signature or encryption before transmitting.
+  </Step>
+</Steps>
+
+## Composer keyboard reference
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Move to next field |
+| `Shift+Tab` | Move to previous field |
+| `Enter` (From field) | Open account picker |
+| `Enter` (Attachment field) | Open file picker |
+| `Enter` (Send button) | Send the email |
+| `↑` / `↓` | Navigate contact suggestions |
+| `Ctrl+E` | Open body in `$EDITOR` |
+| `Esc` | Save as draft and exit |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Contacts and drafts" icon="address-book" href="/guides/contacts-and-drafts">
+    How autocomplete works, how to export contacts, and how to manage saved drafts.
+  </Card>
+  <Card title="Email management" icon="inbox" href="/guides/email-management">
+    Read, reply, archive, delete, and batch-operate on emails.
+  </Card>
+</CardGroup>

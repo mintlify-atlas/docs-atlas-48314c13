@@ -1,0 +1,212 @@
+---
+title: "Keybinds: Customize Every Keyboard Shortcut"
+description: "Matcha lets you remap every shortcut to plain JSON. Learn key syntax, area scoping, conflict detection, and how to reset bindings to defaults."
+---
+
+Every keyboard shortcut in Matcha is configurable. Bindings are stored in plain JSON at `~/.config/matcha/keybinds.json` and are written automatically the first time you launch the app. Edit the file with any text editor and restart Matcha to apply your changes — no build step required.
+
+## Default keybinds.json
+
+This is the full default binding set written on first launch:
+
+```json
+{
+  "global": {
+    "quit": "ctrl+c",
+    "cancel": "esc",
+    "nav_up": "k",
+    "nav_down": "j"
+  },
+  "inbox": {
+    "visual_mode": "v",
+    "delete": "d",
+    "archive": "a",
+    "refresh": "r",
+    "search": "/",
+    "filter": "f",
+    "open": "enter",
+    "next_tab": "l",
+    "prev_tab": "h"
+  },
+  "email": {
+    "reply": "r",
+    "forward": "f",
+    "delete": "d",
+    "archive": "a",
+    "toggle_images": "i",
+    "rsvp_accept": "1",
+    "rsvp_decline": "2",
+    "rsvp_tentative": "3",
+    "focus_attachments": "tab"
+  },
+  "composer": {
+    "external_editor": "ctrl+e",
+    "next_field": "tab",
+    "prev_field": "shift+tab"
+  },
+  "folder": {
+    "next_folder": "tab",
+    "prev_folder": "shift+tab",
+    "move": "m",
+    "focus_preview": "]",
+    "focus_inbox": "["
+  },
+  "drafts": {
+    "open": "enter",
+    "delete": "d"
+  }
+}
+```
+
+<Note>
+  `keybinds.json` is plain text and is never encrypted, even when Matcha's at-rest encryption is enabled.
+</Note>
+
+## Areas
+
+Bindings are scoped to areas. The same key can appear in multiple areas without conflict — for example, `d` is delete in both `inbox` and `email`. Conflicts only matter within one area.
+
+| Area | Where it applies |
+|---|---|
+| `global` | Quit, cancel, and vertical navigation — active in every view |
+| `inbox` | Email list view (select, delete, archive, search, tabs) |
+| `email` | Single-email view (reply, forward, RSVP, attachments) |
+| `composer` | New email, reply, and forward editor |
+| `folder` | Folder sidebar and split-pane preview focus |
+| `drafts` | Draft list |
+
+## Action reference
+
+### global
+
+| Action | Default | Description |
+|---|---|---|
+| `quit` | `ctrl+c` | Exit Matcha |
+| `cancel` | `esc` | Close a modal or go back |
+| `nav_up` | `k` | Move selection up |
+| `nav_down` | `j` | Move selection down |
+
+### inbox
+
+| Action | Default | Description |
+|---|---|---|
+| `visual_mode` | `v` | Enter visual (multi-select) mode |
+| `delete` | `d` | Delete selected email(s) |
+| `archive` | `a` | Archive selected email(s) |
+| `refresh` | `r` | Refresh the inbox from the server |
+| `search` | `/` | Open the search bar |
+| `filter` | `f` | Open the filter menu |
+| `open` | `enter` | Open the selected email |
+| `next_tab` | `l` | Switch to the next account tab |
+| `prev_tab` | `h` | Switch to the previous account tab |
+
+### email
+
+| Action | Default | Description |
+|---|---|---|
+| `reply` | `r` | Reply to the email |
+| `forward` | `f` | Forward the email |
+| `delete` | `d` | Delete the email |
+| `archive` | `a` | Archive the email |
+| `toggle_images` | `i` | Show or hide remote images for this email |
+| `rsvp_accept` | `1` | Accept a calendar invitation |
+| `rsvp_decline` | `2` | Decline a calendar invitation |
+| `rsvp_tentative` | `3` | Mark a calendar invitation as tentative |
+| `focus_attachments` | `tab` | Move focus to the attachments panel |
+
+### composer
+
+| Action | Default | Description |
+|---|---|---|
+| `external_editor` | `ctrl+e` | Open the email body in `$EDITOR` |
+| `next_field` | `tab` | Move focus to the next header field |
+| `prev_field` | `shift+tab` | Move focus to the previous header field |
+
+### folder
+
+| Action | Default | Description |
+|---|---|---|
+| `next_folder` | `tab` | Select the next folder in the sidebar |
+| `prev_folder` | `shift+tab` | Select the previous folder in the sidebar |
+| `move` | `m` | Move the selected email to a folder |
+| `focus_preview` | `]` | Move focus to the split-pane preview |
+| `focus_inbox` | `[` | Move focus back to the email list |
+
+### drafts
+
+| Action | Default | Description |
+|---|---|---|
+| `open` | `enter` | Open and resume editing the selected draft |
+| `delete` | `d` | Delete the selected draft |
+
+## Key syntax
+
+Matcha uses standard [bubbletea](https://charm.land/bubbletea) key strings.
+
+| Form | Examples |
+|---|---|
+| Single character | `a`, `1`, `?`, `/` |
+| Modifier + key | `ctrl+c`, `ctrl+e`, `shift+tab` |
+| Named key | `enter`, `esc`, `tab`, `space` |
+| Arrow | `up`, `down`, `left`, `right` |
+
+## Conflict detection
+
+If two actions inside the same area share a key, Matcha shows a yellow warning at the top of the start menu:
+
+```
+⚠ keybind conflict in inbox: "d" used for both "delete" and "archive"
+```
+
+The warning persists until you fix the binding. Both actions technically fire on the shared key, but only the first one takes effect.
+
+## What stays hardcoded
+
+A small set of keys are not read from `keybinds.json` at all. They exist as unconditional fallbacks so the app remains navigable even with an empty or broken config file:
+
+- **Arrow keys** (`up`, `down`, `left`, `right`) — always navigate lists
+- **`y` / `n`** — always confirm or cancel destructive prompts
+- **`enter`** inside modal pickers (file picker, account picker, move-to-folder)
+
+## Reset to defaults
+
+Delete the file and restart Matcha. A fresh default file is written automatically on next launch:
+
+```bash
+rm ~/.config/matcha/keybinds.json
+```
+
+## Examples
+
+<CodeGroup>
+
+```json Emacs-style navigation
+{
+  "global": {
+    "quit": "ctrl+x",
+    "cancel": "esc",
+    "nav_up": "ctrl+p",
+    "nav_down": "ctrl+n"
+  }
+}
+```
+
+```json Single-key inbox actions
+{
+  "inbox": {
+    "delete": "x",
+    "archive": "e",
+    "refresh": "g",
+    "open": "enter",
+    "visual_mode": "V",
+    "next_tab": "n",
+    "prev_tab": "p"
+  }
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  Your `keybinds.json` only needs to include the bindings you want to change. Omitted actions keep their defaults.
+</Tip>

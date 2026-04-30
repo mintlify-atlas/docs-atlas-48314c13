@@ -1,0 +1,136 @@
+---
+title: "Configuration Overview: Settings and Data Locations"
+description: "Matcha stores all settings in a single JSON file. Learn every available option, where your data lives, and how encryption integrates with config."
+---
+
+Matcha keeps its entire configuration in a single plain-text file at `~/.config/matcha/config.json`. You can edit it directly in any text editor or adjust settings through the in-app **Settings** menu. Changes take effect after restarting Matcha, except theme changes which apply immediately.
+
+## Example config.json
+
+The file below shows all commonly used fields. Fields you leave out fall back to their defaults — only `accounts` is required.
+
+```json
+{
+  "accounts": [
+    {
+      "id": "unique-id-1",
+      "name": "John Doe",
+      "email": "john@gmail.com",
+      "service_provider": "gmail",
+      "fetch_email": "john@gmail.com",
+      "send_as_email": "john@alias.example",
+      "smime_cert": "/home/john/.certs/john_smime_cert.pem",
+      "smime_key": "/home/john/.certs/john_smime_private.pem"
+    },
+    {
+      "id": "unique-id-2",
+      "name": "Work Email",
+      "email": "john@company.com",
+      "service_provider": "custom",
+      "fetch_email": "john@company.com",
+      "imap_server": "imap.company.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.company.com",
+      "smtp_port": 587
+    }
+  ],
+  "mailing_lists": [
+    {
+      "name": "Team",
+      "addresses": ["alice@example.com", "bob@example.com"]
+    }
+  ],
+  "theme": "Matcha",
+  "enable_split_pane": true,
+  "disable_images": true,
+  "hide_tips": true,
+  "date_format": "DD/MM/YYYY HH:MM",
+  "language": "en"
+}
+```
+
+<Note>
+  Passwords are never stored in `config.json` in plain text — they live in your OS keyring. When [encryption](/configuration/encryption) is enabled, they move into the encrypted config file instead.
+</Note>
+
+## Config fields
+
+<ParamField body="accounts" type="Account[]" required>
+  List of email accounts. Each account object configures one mailbox. See [Accounts](/guides/accounts) for the full account field reference.
+</ParamField>
+
+<ParamField body="disable_images" type="boolean" default="false">
+  When `true`, remote images embedded in HTML emails are never fetched or rendered. Equivalent to toggling **Images** off in Settings. You can override this per-email in the email view with the `toggle_images` keybind.
+</ParamField>
+
+<ParamField body="hide_tips" type="boolean" default="false">
+  When `true`, the contextual tip bar at the bottom of each view is hidden. Useful once you have memorized the keybinds.
+</ParamField>
+
+<ParamField body="disable_notifications" type="boolean" default="false">
+  When `true`, Matcha does not send OS-level desktop notifications for new mail.
+</ParamField>
+
+<ParamField body="enable_split_pane" type="boolean" default="false">
+  When `true`, the inbox list and the selected email body are displayed side-by-side on the same screen. Requires a terminal wide enough to accommodate both panes.
+</ParamField>
+
+<ParamField body="theme" type="string" default="Matcha">
+  Name of the active color theme. Must match one of the built-in theme names (`Matcha`, `Rose`, `Lavender`, `Ocean`, `Peach`, `Catppuccin Mocha`, `Native`) or the `name` field inside a custom theme JSON file. See [Themes](/configuration/themes).
+</ParamField>
+
+<ParamField body="mailing_lists" type="MailingList[]">
+  Named groups of email addresses available as autocomplete targets in the composer. Each entry has a `name` string and an `addresses` array of email strings.
+</ParamField>
+
+<ParamField body="date_format" type="string" default="DD/MM/YYYY HH:MM">
+  Controls how dates are displayed throughout the inbox and email views. Three presets are supported:
+
+  | Value | Example output |
+  |---|---|
+  | `DD/MM/YYYY HH:MM` | 30/04/2026 14:35 |
+  | `YYYY-MM-DD HH:MM` | 2026-04-30 14:35 |
+  | `MM/DD/YYYY hh:MM AM` | 04/30/2026 02:35 PM |
+</ParamField>
+
+<ParamField body="language" type="string" default="en">
+  BCP 47 language code used for interface strings. Defaults to `en` when unset. Example values: `en`, `es`, `de`.
+</ParamField>
+
+## Data locations
+
+Configuration and persistent data are split across two directories.
+
+### Config directory: `~/.config/matcha/`
+
+| File / folder | Description |
+|---|---|
+| `config.json` | Account settings and all preferences documented above |
+| `keybinds.json` | Custom keyboard shortcuts (see [Keybinds](/configuration/keybinds)) |
+| `signatures/` | Per-account and global email signatures |
+| `pgp/` | PGP key files and per-recipient public keys |
+| `certs/` | S/MIME recipient public certificates |
+| `themes/` | Custom theme JSON files |
+| `plugins/` | Installed Lua plugins |
+| `secure.meta` | Encryption salt and sentinel (only present when encryption is enabled) |
+
+### Cache directory: `~/.cache/matcha/`
+
+| File / folder | Description |
+|---|---|
+| `email_cache.json` | Email metadata (subject, sender, date) for each account |
+| `contacts.json` | Address autocomplete data built from your sent mail |
+| `drafts.json` | Saved email drafts |
+| `folder_cache.json` | Folder listings per account |
+| `folder_emails/` | Per-folder email list cache |
+| `email_bodies/` | Cached email body content |
+
+Cache files are refreshed automatically on each launch and on manual refresh (`r` in the inbox). Emails removed from the server are cleaned up from the cache on the next refresh.
+
+<Tip>
+  If Matcha behaves unexpectedly after an account change, deleting `~/.cache/matcha/` and restarting forces a full re-sync from the server.
+</Tip>
+
+## Encryption
+
+All data files can optionally be encrypted with a password. When encryption is on, account passwords move from the OS keyring into the encrypted `config.json`, so a single password protects everything. See [Encryption](/configuration/encryption) for setup instructions and technical details.

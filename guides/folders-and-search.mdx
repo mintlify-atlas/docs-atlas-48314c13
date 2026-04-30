@@ -1,0 +1,160 @@
+---
+title: "Folders, Search, and Real-Time Mail in Matcha"
+description: "Navigate IMAP folders, switch between Inbox and Sent, search and filter emails, and keep mail in sync with IMAP IDLE and the background daemon."
+---
+
+Matcha gives you direct access to your full IMAP folder tree — Inbox, Sent, Drafts, Trash, and any custom folders you have created — alongside fast in-client search and filter modes. For always-on sync and desktop notifications, the optional background daemon keeps connections alive even when the TUI is closed.
+
+## Navigating folders
+
+From the inbox view, the folder sidebar lists all IMAP folders for the current account. Use the following keys to move between them:
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Move to the next folder |
+| `Shift+Tab` | Move to the previous folder |
+| `Enter` | Open the selected folder |
+| `m` | Move selected email(s) to a folder |
+
+<Note>
+  Folder navigation keys are defined under the `folder` area in `~/.config/matcha/keybinds.json` and can be remapped.
+</Note>
+
+Common IMAP folders are shown by default:
+
+- **INBOX** — incoming mail
+- **Sent** — outgoing mail
+- **Drafts** — saved but unsent messages (also accessible from the Drafts view)
+- **Trash** — deleted messages
+- **Archive** — archived messages
+
+## Switching between account tabs
+
+If you have multiple accounts, switch between them using `h`/`l` (or `←`/`→`) in the inbox. Each tab shows the inbox for one account and has its own independent folder tree.
+
+## Searching emails
+
+Press `/` in the inbox to enter search mode. Type a query and Matcha narrows the email list to messages matching your text. Press `Esc` to exit search and return to the full inbox.
+
+<Tip>
+  Search works across the currently loaded email set. For deep searches across your full mailbox history, use your IMAP provider's web interface or a dedicated search client alongside Matcha.
+</Tip>
+
+## Filter mode
+
+Press `f` in the inbox to open the filter menu. This is a fast, local operation — no round-trip to the server is needed for emails already loaded in the inbox.
+
+<Note>
+  Visual mode (multi-select with `v`) is automatically disabled during search and filter mode to prevent accidental batch operations on filtered results.
+</Note>
+
+## Refreshing the inbox
+
+Press `r` at any time in the inbox to manually trigger a refresh. Matcha fetches new emails from the server in the background and updates the list when complete. Infinite scroll automatically loads more emails as you reach the bottom of the list.
+
+## IMAP IDLE (real-time new mail)
+
+Matcha uses IMAP IDLE to maintain a persistent connection to the server and receive push notifications when new mail arrives, without polling. When a new message is detected, the inbox updates immediately.
+
+IMAP IDLE is active by default when Matcha is running. No configuration is required.
+
+## Background daemon
+
+The background daemon keeps IMAP IDLE connections alive and syncs mail even when the Matcha TUI is not open. It also sends desktop notifications when new email arrives.
+
+### Starting and stopping the daemon
+
+```bash
+matcha daemon start     # Start the daemon in the background
+matcha daemon stop      # Stop the running daemon
+matcha daemon status    # Show status, PID, uptime, and connected accounts
+matcha daemon run       # Run in the foreground (for systemd or launchd)
+```
+
+When you open the Matcha TUI while the daemon is running, the inbox is populated immediately from the daemon's cache — no waiting for the initial fetch.
+
+### Running as a system service
+
+<Tabs>
+  <Tab title="systemd (Linux)">
+    Create `~/.config/systemd/user/matcha-daemon.service`:
+
+    ```ini
+    [Unit]
+    Description=Matcha Email Daemon
+    After=network-online.target
+
+    [Service]
+    ExecStart=/usr/bin/matcha daemon run
+    Restart=on-failure
+    RestartSec=5
+
+    [Install]
+    WantedBy=default.target
+    ```
+
+    Then enable and start it:
+
+    ```bash
+    systemctl --user enable matcha-daemon
+    systemctl --user start matcha-daemon
+    ```
+  </Tab>
+  <Tab title="launchd (macOS)">
+    Create `~/Library/LaunchAgents/com.matcha.daemon.plist`:
+
+    ```xml
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+      "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>com.matcha.daemon</string>
+        <key>ProgramArguments</key>
+        <array>
+            <string>/usr/local/bin/matcha</string>
+            <string>daemon</string>
+            <string>run</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <true/>
+    </dict>
+    </plist>
+    ```
+
+    Then load it:
+
+    ```bash
+    launchctl load ~/Library/LaunchAgents/com.matcha.daemon.plist
+    ```
+  </Tab>
+</Tabs>
+
+### How the daemon communicates with the TUI
+
+The daemon and TUI communicate over a Unix domain socket using a JSON-based protocol. When the TUI starts:
+
+1. It checks for a running daemon socket.
+2. If found, it subscribes to folder updates and receives real-time push events.
+3. If not found, the TUI falls back to direct mode — identical to behavior without the daemon.
+
+| File | Platform | Purpose |
+|------|----------|---------|
+| `$XDG_RUNTIME_DIR/matcha/daemon.sock` | Linux | Unix domain socket |
+| `$XDG_RUNTIME_DIR/matcha/daemon.pid` | Linux | PID file |
+| `~/Library/Caches/matcha/daemon.sock` | macOS | Unix domain socket |
+| `~/Library/Caches/matcha/daemon.pid` | macOS | PID file |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Email management" icon="inbox" href="/guides/email-management">
+    Read, reply, archive, delete, and batch-manage emails.
+  </Card>
+  <Card title="Split view" icon="layout-panel-left" href="/guides/split-view">
+    Browse your inbox and preview emails side-by-side.
+  </Card>
+</CardGroup>

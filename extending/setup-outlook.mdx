@@ -1,0 +1,212 @@
+---
+title: "Connect Outlook and Microsoft 365 to Matcha"
+description: "Set up your Outlook or Microsoft 365 account in Matcha using OAuth2 via Azure app registration, including IMAP access, scopes, and client secret configuration."
+---
+
+Connecting a personal Outlook, Hotmail, or Microsoft 365 account to Matcha requires registering an application in the Microsoft Entra admin center (formerly Azure Active Directory) and authorizing it with your account. This guide walks through every step: creating the Azure app, granting it the required email scopes, enabling IMAP in Outlook, and running `matcha oauth auth` to complete the authorization.
+
+## Part 1: Register an app in Microsoft Entra
+
+<Steps>
+
+<Step title="Create a free Azure account">
+  Create a [free Azure account](https://azure.microsoft.com/free/) affiliated with your personal Outlook or Microsoft account. You will need to enter payment card details during sign-up, but the account will not be charged for the resources used here.
+
+  Once created, Microsoft Entra automatically creates a default tenant called **Default Directory** for your account.
+</Step>
+
+<Step title="Register a new application">
+  1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com).
+  2. Browse to **Identity** → **Applications** → **App registrations**.
+  3. Click **New registration**.
+  4. Enter a display name for your app — something like `Matcha` or `MatchaYourUsername`.
+  5. Under **Who can use this application or access this API?**, select **Accounts in any organizational directory (Any Microsoft Entra ID tenant - Multitenant) and personal Microsoft accounts (e.g. Skype, Xbox)**. This setting is required to use the `common` tenant endpoint during authentication.
+  6. Click **Register**.
+</Step>
+
+<Step title="Add API permissions (scopes)">
+  1. In your app's left menu, go to **API Permissions**.
+  2. Click **Add a Permission** → **Microsoft Graph API** → **Delegated permissions**.
+  3. Search for and enable each of the following scopes:
+
+     | Scope | Purpose |
+     |-------|---------|
+     | `email` | Read the user's email address |
+     | `offline_access` | Obtain a refresh token |
+     | `User.Read` | Read basic profile information |
+     | `Mail.ReadWrite` | Read and write mailbox messages |
+     | `Mail.Send` | Send mail as the user |
+     | `IMAP.AccessAsUser.All` | IMAP access to the mailbox |
+     | `SMTP.Send` | Send mail via SMTP |
+
+  4. Click **Add Permissions**.
+  5. Click **Grant admin consent for Default Directory** to apply the permissions immediately.
+</Step>
+
+<Step title="Configure the Web platform">
+  Matcha's OAuth2 flow uses a local redirect server. You need to register a redirect URI.
+
+  1. In your app's left menu, go to **Authentication** → **Platform Configurations**.
+  2. Click **Add a platform** and select **Web**.
+  3. Under **Redirect URIs**, add: `http://localhost:8189`
+  4. Click **Configure**.
+</Step>
+
+<Step title="Create a client secret">
+  1. In your app's left menu, go to **Certificates & Secrets** → **Client Secrets**.
+  2. Click **New Client Secret**.
+  3. Enter a description and choose an expiry period.
+  4. Click **Add**.
+  5. **Copy the secret value immediately** — it will not be shown again after you leave the page.
+
+  <Warning>
+    Note the expiry date of your client secret. When it expires, you must create a new one and update `~/.config/matcha/oauth_client_outlook.json`.
+  </Warning>
+</Step>
+
+<Step title="Record your client ID">
+  In your app's left menu, go to **Overview**. Copy the **Application (client) ID** — you will need it in the next section.
+</Step>
+
+</Steps>
+
+---
+
+## Part 2: Authorize Matcha
+
+<Steps>
+
+<Step title="Save your client credentials">
+  Create the file `~/.config/matcha/oauth_client_outlook.json`:
+
+  ```json
+  {
+    "client_id": "YOUR_APPLICATION_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET_VALUE"
+  }
+  ```
+
+  Alternatively, pass the credentials inline in the next step.
+</Step>
+
+<Step title="Enable IMAP in Outlook">
+  IMAP access must be enabled in your Outlook inbox before Matcha can connect.
+
+  1. Sign in at [outlook.com](https://outlook.com).
+  2. Click **Settings** → **Mail** → **Forwarding and IMAP**.
+  3. Under **POP and IMAP**, toggle **Let devices and apps use IMAP** to on.
+  4. Click **Save**.
+</Step>
+
+<Step title="Run the authorization command">
+  <CodeGroup>
+
+  ```bash Using the credentials file
+  matcha oauth auth your@outlook.com
+  ```
+
+  ```bash With inline credentials
+  matcha oauth auth your@outlook.com \
+    --provider outlook \
+    --client-id YOUR_APPLICATION_CLIENT_ID \
+    --client-secret YOUR_CLIENT_SECRET_VALUE
+  ```
+
+  </CodeGroup>
+
+  Your browser opens to `http://localhost:8189`. Sign in with your Microsoft account and authorize your app. Once complete, your terminal shows "Authorization complete!" and the tokens are saved to the system keyring.
+</Step>
+
+<Step title="Add your account in Matcha">
+  Open Matcha, go to settings, and choose to add a new account. Enter:
+
+  | Field | Value |
+  |-------|-------|
+  | **Provider** | `outlook` |
+  | **Display name** | The name that appears on emails you send |
+  | **Username** | Your Outlook email address |
+  | **Email Address** | The address to fetch messages from (usually the same) |
+  | **Auth Method** | `oauth2` |
+
+  No password is required — Matcha uses the tokens stored in the previous step.
+</Step>
+
+</Steps>
+
+### Managing OAuth tokens
+
+```bash
+# Get a fresh access token (auto-refreshes if expired)
+matcha oauth token your@outlook.com
+
+# Revoke and delete stored tokens
+matcha oauth revoke your@outlook.com
+
+# Re-authorize
+matcha oauth auth your@outlook.com
+```
+
+---
+
+## Alternative: App password
+
+If you prefer not to set up an Azure app, you can use an app password. App passwords require two-step verification to be enabled.
+
+<Steps>
+
+<Step title="Enable two-step verification">
+  1. Go to [https://account.microsoft.com/security](https://account.microsoft.com/security).
+  2. Under **Two-step verification**, click **Turn on** if it is not already enabled.
+</Step>
+
+<Step title="Create an app password">
+  1. Go to [https://account.live.com/proofs/manage/additional](https://account.live.com/proofs/manage/additional).
+  2. Under **App passwords**, click **Create a new app password**.
+  3. Copy the generated password.
+</Step>
+
+<Step title="Add your account in Matcha">
+  Open Matcha, go to settings, and choose to add a new account. Enter:
+
+  | Field | Value |
+  |-------|-------|
+  | **Provider** | `outlook` |
+  | **Display name** | The name that appears on emails you send |
+  | **Username** | Your Outlook email address |
+  | **Email Address** | The address to fetch messages from |
+  | **Password** | The generated app password (not your regular Microsoft password) |
+</Step>
+
+</Steps>
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+
+<Accordion title="Authentication error with parser message">
+  Outlook's IMAP error responses can cause IMAP parser issues with some authentication methods. Use OAuth2 instead of app passwords if you see wire-parsing errors.
+</Accordion>
+
+<Accordion title="OAuth2: consent screen does not show all permissions">
+  Verify that you added all required API permissions in the Azure portal — particularly `IMAP.AccessAsUser.All`, `SMTP.Send`, and `offline_access`. Then click **Grant admin consent** again.
+</Accordion>
+
+<Accordion title="OAuth2: token expired">
+  Run `matcha oauth auth your@outlook.com` to re-authorize with a fresh token.
+</Accordion>
+
+<Accordion title="OAuth2: refresh failed">
+  Your client secret may have expired. Create a new client secret in Azure, update `~/.config/matcha/oauth_client_outlook.json`, and run `matcha oauth auth your@outlook.com` again.
+</Accordion>
+
+<Accordion title='"python3 not found"'>
+  The OAuth2 authorization flow requires Python 3 for the local redirect server. Install it with `brew install python3` (macOS) or `apt install python3` (Debian/Ubuntu).
+</Accordion>
+
+<Accordion title="App password not available">
+  App passwords require two-step verification to be enabled. Go to your Microsoft account security settings and enable it before generating an app password.
+</Accordion>
+
+</AccordionGroup>

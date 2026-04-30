@@ -1,0 +1,192 @@
+---
+title: "Installing Matcha on macOS, Linux, and Windows"
+description: "Install Matcha on macOS, Linux, or Windows using Homebrew, Snap, Flatpak, AUR, Nix, WinGet, WSL, or by building from the Go source."
+---
+
+Matcha is distributed as a single binary and is available through most major package managers. Choose the method that matches your operating system and toolchain. After installation, run `matcha` to launch the TUI — on first launch it will guide you through adding an email account.
+
+<Warning>
+  There is another unrelated package also named "Matcha" ([piqoni/matcha](https://github.com/piqoni/matcha)). If you have it installed, rename its executable to avoid a conflict before installing this one.
+</Warning>
+
+<Tabs>
+  <Tab title="macOS">
+    ## Homebrew (recommended)
+
+    The fastest way to install Matcha on macOS is via Homebrew.
+
+    ```bash
+    brew tap floatpane/matcha
+    brew install floatpane/matcha/matcha
+    ```
+
+    ## Manual binary download
+
+    Download a pre-compiled binary from the [Releases page](https://github.com/floatpane/matcha/releases).
+
+    <Steps>
+      <Step title="Download the archive">
+        Choose the archive for your architecture:
+        - Apple Silicon: `matcha_<version>_darwin_arm64.tar.gz`
+        - Intel: `matcha_<version>_darwin_amd64.tar.gz`
+      </Step>
+      <Step title="Extract the archive">
+        ```bash
+        tar -xzf matcha_<version>_darwin_<arch>.tar.gz
+        ```
+      </Step>
+      <Step title="Move the binary to your PATH">
+        ```bash
+        mv matcha /usr/local/bin/
+        chmod +x /usr/local/bin/matcha
+        ```
+      </Step>
+      <Step title="Verify the installation">
+        ```bash
+        matcha
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Linux">
+    ## Package managers
+
+    <CodeGroup>
+
+    ```bash Homebrew
+    brew tap floatpane/matcha
+    brew install floatpane/matcha/matcha
+    ```
+
+    ```bash Snap
+    sudo snap install matcha
+    ```
+
+    ```bash Flatpak
+    flatpak install https://matcha.floatpane.com/matcha.flatpakref
+    ```
+
+    ```bash AUR (Arch Linux)
+    yay -S matcha-client-bin
+    ```
+
+    ```bash Nix
+    nix run github:floatpane/matcha
+    ```
+
+    </CodeGroup>
+
+    <Note>
+      The AUR package (`matcha-client-bin`) is an unofficial package maintained by the community, not the Matcha team. For issues with the AUR package, contact the package maintainer.
+    </Note>
+
+    ### Nix profile install
+
+    To install Matcha permanently into your Nix profile rather than running it once:
+
+    ```bash
+    nix profile install github:floatpane/matcha
+    ```
+
+    ## Manual binary download
+
+    Download a pre-compiled binary from the [Releases page](https://github.com/floatpane/matcha/releases).
+
+    <Steps>
+      <Step title="Download the archive">
+        Choose the archive for your architecture:
+        - x86-64: `matcha_<version>_linux_amd64.tar.gz`
+        - ARM64: `matcha_<version>_linux_arm64.tar.gz`
+      </Step>
+      <Step title="Extract the archive">
+        ```bash
+        tar -xzf matcha_<version>_linux_<arch>.tar.gz
+        ```
+      </Step>
+      <Step title="Move the binary to your PATH">
+        ```bash
+        mv matcha /usr/local/bin/
+        ```
+      </Step>
+      <Step title="Verify the installation">
+        ```bash
+        matcha
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Windows">
+    ## WinGet (recommended)
+
+    The recommended way to install Matcha on Windows is via WinGet.
+
+    ```powershell
+    winget install --id=floatpane.matcha
+    ```
+
+    ## WSL
+
+    If you use [Windows Subsystem for Linux](https://learn.microsoft.com/en-us/windows/wsl/install), install Matcha inside your WSL terminal using any of the Linux installation methods above.
+
+    ## Manual binary download
+
+    Download a pre-compiled binary from the [Releases page](https://github.com/floatpane/matcha/releases) and add it to your PATH manually.
+
+    <Steps>
+      <Step title="Download the executable">
+        Download `matcha_<version>_windows_amd64.zip` from the Releases page and extract it to a permanent location, such as `C:\CLI Tools\matcha\`.
+      </Step>
+      <Step title="Open environment variable settings">
+        Search for **"environment variables"** in the Windows Start menu and select **Edit the system environment variables**.
+      </Step>
+      <Step title="Edit the Path variable">
+        Click **Environment Variables**, locate the **Path** variable under **User variables**, and double-click it to edit.
+      </Step>
+      <Step title="Add the binary folder to Path">
+        Click **New** and paste the full path to the folder containing the `matcha.exe` binary (e.g., `C:\CLI Tools\matcha\`). Click **OK** on all open windows to save.
+      </Step>
+      <Step title="Verify the installation">
+        Open a new terminal window and run:
+        ```powershell
+        matcha
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Build from source">
+    ## Build from source
+
+    If you have Go installed, you can build Matcha directly from the repository.
+
+    <Steps>
+      <Step title="Clone the repository">
+        ```bash
+        git clone https://github.com/floatpane/matcha.git
+        cd matcha
+        ```
+      </Step>
+      <Step title="Build the binary">
+        ```bash
+        go build .
+        ```
+      </Step>
+      <Step title="Move the binary to your PATH">
+        ```bash
+        mv matcha /usr/local/bin/
+        ```
+      </Step>
+      <Step title="Verify the installation">
+        ```bash
+        matcha
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Next steps
+
+Once Matcha is installed, follow the [Quickstart](/quickstart) to connect your first email account and start reading email.

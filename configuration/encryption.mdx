@@ -1,0 +1,111 @@
+---
+title: "Encryption: Protect Local Data with a Password"
+description: "Matcha can encrypt every local file with AES-256-GCM and Argon2id key derivation. Learn how to enable it, what gets protected, and the technical details."
+---
+
+Matcha supports optional full-disk encryption of all local data using a password you choose. The password is never stored anywhere — not on disk, not in the OS keyring, not in environment variables. You enter it once each time you open Matcha, and the derived key lives only in memory for the duration of your session.
+
+## How it works
+
+When you enable encryption, Matcha:
+
+1. Encrypts all local files using **AES-256-GCM** authenticated encryption.
+2. Derives a 256-bit key from your password using **Argon2id** (time=3, memory=64 MB, threads=4), a memory-hard function designed to resist brute-force attacks.
+3. Generates a unique 256-bit random salt per installation and stores it in `secure.meta` alongside an encrypted sentinel phrase. On each unlock, decrypting the sentinel with the derived key confirms the password is correct.
+4. Moves account passwords from the OS keyring into the encrypted `config.json`, so a single password protects everything.
+
+## Enabling encryption
+
+<Steps>
+  <Step title="Open Settings">
+    From the main menu, select **Settings**.
+  </Step>
+  <Step title="Select the encryption toggle">
+    Choose **Encryption: OFF** from the settings list.
+  </Step>
+  <Step title="Set your password">
+    Enter a password and confirm it in the prompt that appears.
+  </Step>
+  <Step title="Enable">
+    Press **Enable Encryption**.
+  </Step>
+</Steps>
+
+All existing data files are encrypted immediately. On the next launch, Matcha will show a lock screen before displaying anything.
+
+## Lock screen
+
+When encryption is enabled, every Matcha startup begins with a password prompt:
+
+```
+matcha is locked
+
+> ********
+
+enter: unlock | ctrl+c: quit
+```
+
+Enter your password to decrypt and proceed. If the password is incorrect, an error is shown and you can try again — there is no lockout after failed attempts.
+
+## Disabling encryption
+
+<Steps>
+  <Step title="Open Settings">
+    From the main menu, select **Settings**.
+  </Step>
+  <Step title="Select the encryption toggle">
+    Choose **Encryption: ON** from the settings list.
+  </Step>
+  <Step title="Confirm">
+    Press `y` when prompted to confirm.
+  </Step>
+</Steps>
+
+All files are decrypted back to plain JSON, account passwords are restored to the OS keyring, and the `secure.meta` file is removed.
+
+## Technical details
+
+| Property | Value |
+|---|---|
+| **Cipher** | AES-256-GCM (authenticated encryption with associated data) |
+| **Key derivation** | Argon2id (time=3, memory=64 MB, threads=4) |
+| **Key size** | 256-bit (32 bytes) |
+| **Salt** | 256-bit random, unique per installation |
+| **Nonce** | Random per-file, prepended to the ciphertext |
+| **Password storage** | Never stored. Derived key held in memory only. |
+
+## What gets encrypted
+
+Every file that contains personal data is encrypted:
+
+- `~/.config/matcha/config.json` — accounts, settings, and (when encrypted) passwords
+- `~/.config/matcha/signatures/` — email signatures
+- `~/.cache/matcha/email_cache.json` — email metadata
+- `~/.cache/matcha/contacts.json` — contact autocomplete data
+- `~/.cache/matcha/drafts.json` — saved drafts
+- `~/.cache/matcha/folder_cache.json` — folder listings
+- `~/.cache/matcha/folder_emails/` — per-folder email lists
+- `~/.cache/matcha/email_bodies/` — cached email bodies
+
+The `secure.meta` file itself is **not** encrypted — it contains only the salt and encrypted sentinel needed to verify your password.
+
+## What does not get encrypted
+
+<Note>
+  The following are intentionally outside Matcha's encryption scope:
+</Note>
+
+- **PGP keys** at `~/.config/matcha/pgp/` and **S/MIME certificates** referenced by path in `config.json` — these are external files managed by you, typically already protected by filesystem permissions or the key's own passphrase.
+- **OAuth2 tokens** — managed separately by the OS keyring and not covered by Matcha's encryption.
+- **`keybinds.json`** — contains no sensitive data.
+- **Custom theme files** in `~/.config/matcha/themes/` — contain no sensitive data.
+
+## Important warnings
+
+<Warning>
+  If you forget your password, your data cannot be recovered. There is no reset mechanism and no recovery key. Keep your password somewhere safe.
+</Warning>
+
+<Warning>
+  Encryption protects data at rest. Once you unlock Matcha, data is decrypted in memory for the duration of your session. Anyone with access to a running, unlocked Matcha session can read your email.
+</Warning>

@@ -1,0 +1,191 @@
+---
+title: "Connect Gmail to Matcha: OAuth2 and App Password"
+description: "Step-by-step guide to linking your Gmail account in Matcha using OAuth2 via Google Cloud Console, or an app-specific password as an alternative method."
+---
+
+Matcha supports two ways to connect a Gmail account: OAuth2 (recommended), which lets you authorize through Google's standard browser sign-in flow without ever storing your Google password, and App Password, which generates a 16-character credential through Google's security settings. Both methods give Matcha read and send access to your inbox.
+
+## Option A: OAuth2 (recommended)
+
+OAuth2 is the preferred method. You create a Google Cloud project and OAuth2 credentials once, then authorize Matcha with a browser sign-in. No app passwords are required.
+
+<Steps>
+
+<Step title="Create a Google Cloud project">
+  1. Go to [console.cloud.google.com](https://console.cloud.google.com).
+  2. Click the project dropdown at the top of the page and select **New Project**.
+  3. Name it something recognizable (e.g. "Matcha") and click **Create**.
+</Step>
+
+<Step title="Enable the Gmail API">
+  1. In the left sidebar, navigate to **APIs & Services** → **Library**.
+  2. Search for **Gmail API**.
+  3. Click it and press **Enable**.
+</Step>
+
+<Step title="Configure the OAuth consent screen">
+  1. Go to **APIs & Services** → **OAuth consent screen**.
+  2. Select **External** as the user type and click **Create**.
+  3. Fill in the required fields:
+     - **App name**: Matcha
+     - **User support email**: your email address
+     - **Developer contact email**: your email address
+  4. Click **Create**.
+  5. In the left sidebar, click **Data access**. Search for `Gmail`, check the Gmail scope, and click **Update** → **Save**.
+  6. In the left sidebar, click **Audience**. Under **Test Users**, click **Add Users**, enter your Gmail address, and click **Save**.
+
+  <Note>
+    Your app will be in "Testing" mode, which is fine for personal use. Google will show an "unverified app" warning during sign-in — click **Advanced** → **Go to Matcha (unsafe)** to continue. Tokens in testing mode expire after 7 days; re-run `matcha oauth auth` to refresh them.
+  </Note>
+</Step>
+
+<Step title="Create OAuth credentials">
+  1. In the left sidebar, click **Clients**.
+  2. Click **Create Client** at the top of the page.
+  3. Set **Application type** to **Desktop app**.
+  4. Give it any name (e.g. "Matcha").
+  5. Click **Create**.
+  6. Copy the **Client ID** and **Client Secret** shown in the confirmation dialog.
+</Step>
+
+<Step title="Save your client credentials">
+  Create the file `~/.config/matcha/oauth_client.json` with your credentials:
+
+  ```json
+  {
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }
+  ```
+
+  Alternatively, you can pass the credentials inline in the next step and skip creating this file.
+</Step>
+
+<Step title="Authorize your Gmail account">
+  Run the authorization command in your terminal:
+
+  <CodeGroup>
+
+  ```bash Using the credentials file
+  matcha oauth auth your@gmail.com
+  ```
+
+  ```bash With inline credentials
+  matcha oauth auth your@gmail.com \
+    --client-id YOUR_CLIENT_ID \
+    --client-secret YOUR_CLIENT_SECRET
+  ```
+
+  </CodeGroup>
+
+  A browser window opens. Sign in with your Google account and grant access. Once complete, your terminal shows "Authorization complete!" and the tokens are stored in the system keyring.
+</Step>
+
+<Step title="Add your account in Matcha">
+  Open Matcha, go to settings, and choose to add a new account. Enter the following:
+
+  | Field | Value |
+  |-------|-------|
+  | **Provider** | `gmail` |
+  | **Display name** | The name that appears on emails you send |
+  | **Username** | Your Gmail address |
+  | **Email Address** | The Gmail address to fetch messages from (usually the same) |
+  | **Send As Email** | Optional. Set this if you want the `From` header to use a verified Gmail alias |
+  | **Auth Method** | `oauth2` |
+
+  No password is needed — Matcha uses the tokens from the authorization step.
+</Step>
+
+</Steps>
+
+### Managing OAuth tokens
+
+```bash
+# Get a fresh access token (auto-refreshes if expired)
+matcha oauth token your@gmail.com
+
+# Revoke and delete stored tokens
+matcha oauth revoke your@gmail.com
+
+# Re-authorize (e.g. after token expiry in testing mode)
+matcha oauth auth your@gmail.com
+```
+
+---
+
+## Option B: App password
+
+If you prefer not to set up a Google Cloud project, you can use an app-specific password. App passwords require 2-Step Verification to be enabled on your Google account.
+
+<Steps>
+
+<Step title="Open Google account security settings">
+  1. Go to [https://myaccount.google.com](https://myaccount.google.com).
+  2. In the left menu, click **Security**.
+</Step>
+
+<Step title="Enable 2-Step Verification (if not already enabled)">
+  1. Under **How you sign in to Google**, click **2-Step Verification**.
+  2. Follow the setup flow (phone prompt, SMS, authenticator app, or security key).
+</Step>
+
+<Step title="Generate an app password">
+  1. Go to [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+  2. Sign in again if prompted.
+  3. Enter a name for the password (e.g. "Matcha") and click **Create**.
+  4. Copy the 16-character app password that Google generates.
+
+  <Warning>
+    Treat this app password as you would your primary Google password. It grants full access to your Gmail account. Never share it or expose it publicly. The credential is stored locally on your device and is never sent to Matcha's servers.
+  </Warning>
+</Step>
+
+<Step title="Add your account in Matcha">
+  Open Matcha, go to settings, and choose to add a new account. Enter the following:
+
+  | Field | Value |
+  |-------|-------|
+  | **Provider** | `gmail` |
+  | **Display name** | The name that appears on emails you send |
+  | **Username** | Your Gmail address |
+  | **Email Address** | The Gmail address to fetch messages from |
+  | **Password** | The 16-character app password (not your normal Google password) |
+</Step>
+
+</Steps>
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+
+<Accordion title="Invalid credentials">
+  Verify you are entering the 16-character app password, not your regular Google account password. The app password contains spaces when displayed by Google — remove them before pasting.
+</Accordion>
+
+<Accordion title='"App passwords" option is missing'>
+  Confirm that 2-Step Verification is enabled on your Google account. Some Google Workspace organizations disable app passwords through security policy — contact your admin if that applies.
+</Accordion>
+
+<Accordion title="Connection still fails after entering the app password">
+  In your Google Account, revoke the current app password and generate a new one. Then update the password in Matcha's account settings.
+</Accordion>
+
+<Accordion title='OAuth2: "unverified app" warning'>
+  This is normal when your Google Cloud project is in testing mode. Click **Advanced** → **Go to Matcha (unsafe)** to continue the sign-in. The warning does not affect functionality.
+</Accordion>
+
+<Accordion title="OAuth2: token expired after 7 days">
+  Tokens issued in Google Cloud testing mode expire after 7 days. Run `matcha oauth auth your@gmail.com` to re-authorize and get a fresh token.
+</Accordion>
+
+<Accordion title="OAuth2: refresh failed">
+  Your refresh token may have been revoked (this can happen if you remove Matcha from your Google account's authorized apps). Run `matcha oauth auth your@gmail.com` to re-authorize from scratch.
+</Accordion>
+
+<Accordion title='"python3 not found"'>
+  The OAuth2 authorization flow requires Python 3 to run the local redirect server. Install it with `brew install python3` (macOS) or `apt install python3` (Debian/Ubuntu).
+</Accordion>
+
+</AccordionGroup>

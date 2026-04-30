@@ -1,0 +1,226 @@
+---
+title: "Managing Email Accounts in Matcha"
+description: "Add Gmail, Outlook, iCloud, IMAP, JMAP, or POP3 accounts to Matcha. Covers multi-account setup, OAuth2 authentication, aliases, and per-account signatures."
+---
+
+Matcha supports multiple email accounts simultaneously, each accessible via a tabbed interface. You can add any provider using IMAP, JMAP, or POP3 — including Gmail, Outlook, iCloud, and any custom server — and switch between accounts with a single keypress.
+
+## Supported providers and protocols
+
+| Provider | Auth method | Notes |
+|----------|-------------|-------|
+| **Gmail** | OAuth2 (recommended) or App Password | Requires 2-step verification for app passwords |
+| **Outlook / Hotmail** | OAuth2 (recommended) or App Password | IMAP must be enabled in Outlook settings |
+| **iCloud** | App Password | Requires app-specific password |
+| **Custom IMAP/SMTP** | Password | Any IMAP + SMTP server |
+| **Custom JMAP** | Password | Any server that supports the JMAP protocol |
+| **Custom POP3** | Password | Any POP3 server (read-only, no folder sync) |
+
+Matcha selects the protocol for each account via the `protocol` field in `config.json` — values are `"imap"` (default), `"jmap"`, or `"pop3"`.
+
+### JMAP accounts
+
+JMAP is a modern email protocol. Set `protocol` to `"jmap"` and provide the JMAP session URL:
+
+```json
+{
+  "accounts": [
+    {
+      "email": "you@example.com",
+      "service_provider": "custom",
+      "protocol": "jmap",
+      "jmap_endpoint": "https://jmap.example.com/.well-known/jmap"
+    }
+  ]
+}
+```
+
+### POP3 accounts
+
+Set `protocol` to `"pop3"` and provide the POP3 server and port:
+
+```json
+{
+  "accounts": [
+    {
+      "email": "you@example.com",
+      "service_provider": "custom",
+      "protocol": "pop3",
+      "pop3_server": "pop.example.com",
+      "pop3_port": 995
+    }
+  ]
+}
+```
+
+## Adding an account
+
+<Steps>
+  <Step title="Open Settings">
+    Launch Matcha and press `Esc` from the inbox to reach the main menu. Select **Settings**, then **Add Account**.
+  </Step>
+  <Step title="Choose a provider">
+    Select from the built-in presets (Gmail, iCloud) or choose **Custom** to enter your own IMAP and SMTP server details.
+
+    Built-in preset servers:
+
+    | Provider | IMAP | SMTP |
+    |----------|------|------|
+    | Gmail | `imap.gmail.com:993` | `smtp.gmail.com:587` |
+    | iCloud | `imap.mail.me.com:993` | `smtp.mail.me.com:587` |
+  </Step>
+  <Step title="Enter credentials">
+    Provide your display name, email address, and either an app password or select **oauth2** as the auth method if you have completed OAuth2 authorization.
+  </Step>
+  <Step title="Save">
+    Confirm to save. The new account appears as a tab in the inbox view.
+  </Step>
+</Steps>
+
+## OAuth2 accounts
+
+OAuth2 lets you authorize Matcha through your provider's standard browser sign-in, without generating an app password.
+
+<Tabs>
+  <Tab title="Gmail OAuth2">
+    Gmail OAuth2 requires a Google Cloud project with the Gmail API enabled and an OAuth consent screen configured. See the full walkthrough at [/extending/setup-gmail](/extending/setup-gmail).
+
+    After completing setup, authorize your account:
+
+    ```bash
+    matcha oauth auth your@gmail.com
+    ```
+
+    Then add the account in Settings with **Auth Method: oauth2**.
+
+    Managing tokens:
+
+    ```bash
+    matcha oauth token your@gmail.com    # Print a fresh access token
+    matcha oauth revoke your@gmail.com   # Revoke stored tokens
+    ```
+  </Tab>
+  <Tab title="Outlook OAuth2">
+    Outlook OAuth2 requires a Microsoft Entra (Azure) app registration with IMAP and SMTP scopes. See the full walkthrough at [/extending/setup-outlook](/extending/setup-outlook).
+
+    After completing setup, authorize your account:
+
+    ```bash
+    matcha oauth auth your@outlook.com --provider outlook
+    ```
+
+    Then add the account in Settings with **Auth Method: oauth2**.
+
+    Managing tokens:
+
+    ```bash
+    matcha oauth token your@outlook.com    # Print a fresh access token
+    matcha oauth revoke your@outlook.com   # Revoke stored tokens
+    ```
+  </Tab>
+</Tabs>
+
+## App passwords
+
+For Gmail and iCloud, you can use an app-specific password instead of OAuth2.
+
+<Tabs>
+  <Tab title="Gmail app password">
+    <Steps>
+      <Step title="Enable 2-step verification">
+        Go to [myaccount.google.com/security](https://myaccount.google.com/security) and enable 2-Step Verification.
+      </Step>
+      <Step title="Generate an app password">
+        Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/u/2/apppasswords), choose a name (e.g. "Matcha"), and copy the 16-character password.
+      </Step>
+      <Step title="Add the account in Matcha">
+        In Settings, add a new account with **Provider: gmail** and paste the app password.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="iCloud app password">
+    <Steps>
+      <Step title="Generate an app password">
+        Go to [appleid.apple.com](https://appleid.apple.com), sign in, and under **Sign-In and Security**, select **App-Specific Passwords → Generate**.
+      </Step>
+      <Step title="Add the account in Matcha">
+        In Settings, add a new account with **Provider: icloud** and paste the app-specific password.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Custom IMAP/SMTP accounts
+
+For any provider not listed above, choose **Custom** when adding an account and enter your server details:
+
+```json
+{
+  "accounts": [
+    {
+      "email": "john@company.com",
+      "service_provider": "custom",
+      "imap_server": "imap.company.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.company.com",
+      "smtp_port": 587
+    }
+  ]
+}
+```
+
+## Multiple simultaneous accounts
+
+All configured accounts are loaded at startup and appear as tabs in the inbox. Switch between them with `h`/`l` (or `←`/`→`). Each account has its own inbox, folder list, and sent mail.
+
+<Tip>
+  Use the `--from` flag with `matcha send` to specify which account to send from when using the CLI.
+</Tip>
+
+## Editing and removing accounts
+
+Go to **Settings → Accounts → [account name]** to edit server details, change credentials, update the display name, or remove the account entirely.
+
+## Send-as (alias support)
+
+The `send_as_email` field lets Matcha use a different address in the outgoing `From` header while still authenticating with your login address. This is useful for Gmail aliases or catch-all domains:
+
+```json
+{
+  "accounts": [
+    {
+      "email": "john@gmail.com",
+      "send_as_email": "john@mycustomdomain.com"
+    }
+  ]
+}
+```
+
+Set this in **Settings → Accounts → [account] → Send As Email**, or edit `~/.config/matcha/config.json` directly.
+
+<Note>
+  For Gmail, the send-as address must be a verified alias in your Google account settings before Google will allow you to send from it.
+</Note>
+
+## Per-account signatures
+
+Each account can have its own email signature. Signatures are stored as files in `~/.config/matcha/signatures/` and are appended automatically when composing from that account.
+
+Configure a signature under **Settings → Accounts → [account] → Signature**.
+
+## Credential storage
+
+Account passwords and OAuth2 tokens are stored in your OS keyring (GNOME Keyring, KDE Wallet, or macOS Keychain). They are never written to `config.json` in plain text.
+
+If you enable Matcha's local encryption feature, account passwords are stored inside the encrypted `config.json` instead. See [Encryption](/configuration/encryption) for details.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Gmail setup" icon="google" href="/extending/setup-gmail">
+    Step-by-step guide for configuring Gmail with OAuth2.
+  </Card>
+  <Card title="Outlook setup" icon="microsoft" href="/extending/setup-outlook">
+    Step-by-step guide for configuring Outlook with OAuth2 via Microsoft Entra.
+  </Card>
+</CardGroup>

@@ -1,0 +1,117 @@
+---
+title: "Managing Contacts and Drafts in Matcha"
+description: "Discover how Matcha builds your contact list automatically, use autocomplete when composing, export contacts to JSON or CSV, and manage saved drafts."
+---
+
+Matcha builds a contact list passively from every email you send and receive, making address autocomplete available the moment you start typing in the composer. Drafts are saved automatically whenever you leave the composer, so partial messages are never lost.
+
+## How contacts work
+
+Matcha saves email addresses to a local contacts cache (`~/.cache/matcha/contacts.json`) automatically from:
+
+- Emails you **send** — the addresses in To, CC, and BCC
+- Emails you **receive** — the sender address
+
+No manual import or setup is needed. The more you use Matcha, the richer the autocomplete becomes.
+
+Contacts are stored locally for offline access and are never uploaded to any external service.
+
+## Autocomplete when composing
+
+When you type in the **To**, **CC**, or **BCC** field, Matcha runs a fuzzy search over your contact history and displays a dropdown of matching suggestions.
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Navigate suggestions |
+| `Tab` or `Enter` | Accept the highlighted suggestion |
+| `Esc` | Dismiss suggestions and continue typing |
+
+Matcha also matches against mailing list names. See [Mailing lists](/guides/composing#mailing-lists) for how to define groups of recipients.
+
+## Exporting contacts
+
+Use the `matcha contacts export` CLI command to export your contacts to JSON or CSV format.
+
+```bash
+matcha contacts export [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `-f` | Output format: `json` or `csv` (default: `json`) |
+| `-o` | Output file path. Omit to print to stdout |
+| `--no-header` | Omit the CSV header row (CSV only) |
+
+### Examples
+
+<CodeGroup>
+
+```bash Export as JSON
+matcha contacts export
+```
+
+```bash Export as CSV
+matcha contacts export -f csv
+```
+
+```bash Save to a file
+matcha contacts export -o ~/contacts.json
+matcha contacts export -f csv -o ~/contacts.csv
+```
+
+```bash CSV without headers
+matcha contacts export -f csv --no-header
+```
+
+</CodeGroup>
+
+<Note>
+  If local encryption is enabled, you will be prompted for your password before the contacts can be read.
+</Note>
+
+## Drafts
+
+### Saving a draft
+
+Press `Esc` at any time while composing to save the current message as a draft. Matcha writes the draft to `~/.cache/matcha/drafts.json` and returns you to the inbox. The draft retains all fields: To, CC, BCC, Subject, body, attachments, and the selected account.
+
+Drafts are also saved automatically if Matcha exits unexpectedly.
+
+### Viewing your drafts
+
+From the main menu, select **Drafts** to open the draft list. Each draft shows its subject line, recipient, and the time it was last modified. Use `j`/`k` to navigate the list.
+
+### Resuming a draft
+
+Navigate to a draft in the draft list and press `Enter` to reopen it in the composer. All previously entered content is restored, and you can continue editing from where you left off.
+
+### Deleting a draft
+
+In the draft list, navigate to a draft and press `d` to delete it. Matcha will ask for confirmation before removing the draft permanently.
+
+### Searching drafts
+
+Use `/` in the draft list to filter drafts by subject or recipient in real time.
+
+## Draft keyboard reference
+
+| Key | Action |
+|-----|--------|
+| `j` / `k` | Navigate drafts |
+| `Enter` | Open draft in composer |
+| `d` | Delete draft |
+| `/` | Filter drafts |
+| `Esc` | Return to main menu |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Composing emails" icon="pen" href="/guides/composing">
+    Write messages, attach files, use mailing lists, and enable PGP or S/MIME.
+  </Card>
+  <Card title="Email management" icon="inbox" href="/guides/email-management">
+    Read, reply, archive, and delete emails from the inbox.
+  </Card>
+</CardGroup>

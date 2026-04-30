@@ -1,0 +1,171 @@
+---
+title: "Reading and Managing Emails in Matcha"
+description: "Learn how to read, reply, forward, delete, archive, and batch-manage emails in Matcha, including calendar RSVP, inline images, and hyperlinks."
+---
+
+Matcha gives you a full email management workflow directly in the terminal. You can navigate your inbox with Vim-style keys, act on individual messages or whole selections at once, and respond to calendar invites — all without leaving the keyboard.
+
+## Keyboard shortcuts
+
+These bindings apply across the inbox and email views. All keys are remappable in `~/.config/matcha/keybinds.json`.
+
+### Inbox view
+
+| Key | Action |
+|-----|--------|
+| `j` / `k` or `↑` / `↓` | Move up/down through the email list |
+| `Enter` | Open selected email |
+| `r` | Refresh inbox |
+| `/` | Search emails (text search) |
+| `f` | Filter emails (filter menu) |
+| `d` | Delete selected email |
+| `a` | Archive selected email |
+| `v` | Enter visual mode (multi-select) |
+| `h` / `l` or `←` / `→` | Switch between account tabs |
+| `Esc` | Return to main menu |
+
+### Email view
+
+| Key | Action |
+|-----|--------|
+| `j` / `k` or `↑` / `↓` | Scroll email content |
+| `r` | Reply to email |
+| `f` | Forward email |
+| `d` | Delete email |
+| `a` | Archive email |
+| `Tab` | Focus attachments panel |
+| `i` | Toggle inline image display |
+| `Esc` | Return to inbox |
+
+## Reading emails
+
+<Tabs>
+  <Tab title="Opening an email">
+    Navigate to an email in the inbox with `j`/`k`, then press `Enter` to open it in full-screen view. Matcha renders both HTML and plain-text emails, including proper handling of quoted-printable encoding and Markdown formatting.
+
+    Press `Esc` to return to the inbox at any time.
+  </Tab>
+  <Tab title="Attachments">
+    When an email has attachments, press `Tab` from the email view to focus the attachments panel. Use `j`/`k` to navigate between files and press `Enter` to download and automatically open the selected attachment. Matcha saves files to your Downloads folder and auto-numbers filenames to prevent overwrites.
+
+    Press `Tab` or `Esc` to return focus to the email body.
+  </Tab>
+  <Tab title="Inline images">
+    Matcha renders inline images from HTML emails, remote URLs, and base64 data URIs using the Kitty Graphics Protocol, Sixel, or iTerm2 protocol — whichever your terminal supports.
+
+    Press `i` to toggle image display on or off for the current email. To disable images globally, go to **Settings → Image Display: OFF**.
+
+    If images are not displaying, enable debug logging:
+
+    ```bash
+    export DEBUG_IMAGE_PROTOCOL=1
+    export DEBUG_IMAGE_PROTOCOL_LOG=/tmp/matcha-images.log
+    matcha
+    ```
+  </Tab>
+  <Tab title="Hyperlinks">
+    Matcha uses OSC 8 hyperlinks so URLs in email bodies are clickable in supported terminals (Kitty, Ghostty, WezTerm, Alacritty, iTerm2, and others). In unsupported terminals, URLs are shown as plain text.
+  </Tab>
+</Tabs>
+
+## Replying and forwarding
+
+<Steps>
+  <Step title="Open the email">
+    Navigate to the email in the inbox and press `Enter` to open it.
+  </Step>
+  <Step title="Initiate reply or forward">
+    Press `r` to reply. The composer opens with the recipient pre-filled and the original message quoted below your cursor.
+
+    Press `f` to forward. The composer opens with the original message body and attachments ready to send to a new recipient.
+  </Step>
+  <Step title="Compose and send">
+    Fill in any additional fields, write your response, and press `Enter` on the **Send** button (or navigate to it with `Tab`).
+  </Step>
+</Steps>
+
+<Note>
+  Replies automatically set the correct `In-Reply-To` and `References` headers for proper email threading.
+</Note>
+
+## Deleting and archiving
+
+Press `d` to delete or `a` to archive the currently selected or open email. Matcha will ask for confirmation before permanently deleting.
+
+## Batch operations (visual mode)
+
+Visual mode lets you select a range of emails and apply an action to all of them at once, using a single IMAP command for efficiency.
+
+<Steps>
+  <Step title="Enter visual mode">
+    In the inbox, press `v` on an email to enter visual mode. The current email is selected and the title bar shows **VISUAL (1 selected)**.
+  </Step>
+  <Step title="Expand or shrink the selection">
+    Press `j`/`k` to extend or contract the selection up and down. Visual indicators show the selection state:
+
+    | Indicator | Meaning |
+    |-----------|---------|
+    | `>` | Cursor position |
+    | `*` | Selected (not cursor) |
+    | `>*` | Selected and cursor |
+  </Step>
+  <Step title="Apply a batch action">
+    | Key | Action |
+    |-----|--------|
+    | `d` | Delete all selected emails |
+    | `a` | Archive all selected emails |
+    | `m` | Move all selected emails to a folder |
+  </Step>
+  <Step title="Exit visual mode">
+    Press `v` or `Esc` to exit visual mode without taking an action.
+  </Step>
+</Steps>
+
+<Warning>
+  Visual mode is automatically disabled during search and filter to prevent accidental cross-query selections. It also prevents selecting emails from multiple accounts simultaneously.
+</Warning>
+
+## Moving emails to a folder
+
+Press `m` in visual mode (or when viewing a single email) to open the folder picker. Use `j`/`k` to navigate the list of folders and press `Enter` to move the selected email(s).
+
+## Calendar invite RSVP
+
+When you open an email containing a `.ics` calendar invite, Matcha displays an event card above the email body:
+
+```
+╔══════════════════════════════════════════╗
+║ 📅 Meeting Invite                       ║
+║                                         ║
+║ Title:     Weekly Standup               ║
+║ When:      Mon Apr 20, 2026, 10:00 AM - ║
+║            10:30 AM                     ║
+║ Where:     Conference Room B            ║
+║ Organizer: alice@example.com            ║
+║                                         ║
+║ Press 1:Accept  2:Decline  3:Tentative  ║
+╚══════════════════════════════════════════╝
+```
+
+| Key | RSVP response |
+|-----|---------------|
+| `1` | Accept |
+| `2` | Decline |
+| `3` | Tentative |
+
+These keys are only active when a calendar invite is detected. Matcha sends a standards-compliant iMIP (RFC 6047) reply to the organizer with your updated attendance status.
+
+<Note>
+  Google Calendar has limited iMIP support — your RSVP will arrive as a regular email in the organizer's inbox but may not update attendance status in Google Calendar automatically.
+</Note>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Folders and search" icon="folder" href="/guides/folders-and-search">
+    Navigate folders, search your mailbox, and use filter mode.
+  </Card>
+  <Card title="Composing emails" icon="pen" href="/guides/composing">
+    Write new messages, attach files, and use the external editor.
+  </Card>
+</CardGroup>
